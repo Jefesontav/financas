@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Finanças">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<title>Controle Financeiro</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --text:#1d2330; --muted:#6b7280; --line:#e5e7eb;
+    --pri:#2563eb; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+    --fixa:#7c3aed; --var:#0891b2; --cart:#db2777;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  header h1{font-size:17px;margin:0 8px 0 0;white-space:nowrap}
+  nav{display:flex;gap:2px;flex-wrap:wrap}
+  nav button{background:none;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--muted)}
+  nav button.active{background:#eef2ff;color:var(--pri);font-weight:600}
+  .mes{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .mes button{border:1px solid var(--line);background:var(--card);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px}
+  .mes strong{min-width:150px;text-align:center;text-transform:capitalize}
+  main{max-width:1180px;margin:0 auto;padding:20px}
+  .grid{display:grid;gap:14px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .kpi .lbl{font-size:13px;color:var(--muted)}
+  .kpi .val{font-size:23px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .sub{font-size:12px;color:var(--muted);margin-top:3px}
+  h2{font-size:16px;margin:26px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  h2 small{font-weight:400;color:var(--muted);font-size:13px}
+  h3{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .tag{font-size:11px;padding:2px 8px;border-radius:999px;color:#fff;font-weight:600;white-space:nowrap}
+  .tag.fixa{background:var(--fixa)} .tag.var{background:var(--var)} .tag.cart{background:var(--cart)}
+  .st{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600;white-space:nowrap}
+  .st.pago{background:#dcfce7;color:#166534} .st.venc{background:#fee2e2;color:#991b1b} .st.hoje{background:#fef3c7;color:#92400e} .st.prox{background:#f3f4f6;color:#374151}
+  .cats{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  .cat .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .cat .nome{font-weight:600}
+  .mini{font-size:12px;color:var(--muted)}
+  .bar{height:10px;background:#eef0f3;border-radius:999px;overflow:hidden;margin:10px 0 8px}
+  .bar>div{height:100%;border-radius:999px;transition:width .3s}
+  .nums{display:flex;justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums}
+  .nums b{display:block;font-size:15px}
+  .nums .r{text-align:right}
+  .pos{color:var(--ok)} .neg{color:var(--bad)} .alerta{color:var(--warn)}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  th{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.zero td{color:#9ca3af}
+  tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+  form.linha{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+  form.linha label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:4px}
+  form.linha label.btn{color:#fff;font-size:14px;display:inline-block}
+  input,select{padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;color:var(--text)}
+  input.v{width:110px;text-align:right}
+  input[type=checkbox]{width:18px;height:18px;cursor:pointer}
+  .btn{padding:8px 14px;border:none;border-radius:8px;background:var(--pri);color:#fff;font-weight:600;cursor:pointer;font-size:14px}
+  .btn.sec{background:#eef2ff;color:var(--pri)} .btn.perigo{background:#fee2e2;color:var(--bad)}
+  .icon{background:none;border:none;cursor:pointer;font-size:14px;color:var(--muted);padding:2px 6px}
+  .icon:hover{color:var(--bad)}
+  .vazio{color:var(--muted);padding:12px 0}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+  .hidden{display:none!important}
+  .split{grid-template-columns:1fr 1fr}
+  .tabwrap{overflow-x:auto}
+  .ano td,.ano th{white-space:nowrap;font-size:13px;padding:6px 7px}
+  .ano th.m{cursor:pointer;color:var(--pri)} .ano th.m.atual{background:#eef2ff}
+  .ano td:first-child{position:sticky;left:0;background:var(--card);font-weight:500}
+  .nota{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;color:#78350f;font-size:13px;margin-bottom:14px}
+  @media(max-width:760px){.split{grid-template-columns:1fr}.mes{margin-left:0}}
+  /* lançamento rápido */
+  .fabs{position:fixed;right:max(16px, env(safe-area-inset-right));bottom:max(16px, env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;z-index:20}
+  .fab{width:56px;height:56px;border-radius:50%;border:none;background:var(--pri);color:#fff;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(37,99,235,.4)}
+  .fab.sec{width:48px;height:48px;font-size:21px;background:#fff;color:var(--pri);border:1px solid var(--line);box-shadow:0 3px 10px rgba(0,0,0,.12);align-self:center}
+  dialog{border:none;border-radius:14px;padding:16px;width:min(560px, calc(100vw - 20px));max-height:calc(100vh - 30px);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(15,23,42,.45)}
+  .dlg-topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+  .lanc-acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .lanc-acoes .btn{text-align:center;padding:12px 6px}
+  .campo{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:4px}
+  .campo input,.campo select{width:100%}
+  .lanc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .lanc-grid .largo{grid-column:1/-1}
+  #lFotoBox{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
+  #lFotoBox img{width:110px;max-height:160px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+  #lTexto{white-space:pre-wrap;max-height:160px;overflow:auto;font-size:11px;background:#f9fafb;padding:6px;border-radius:6px}
+  .chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 9px;margin:3px 4px 0 0;cursor:pointer;background:#fff;font-size:12px}
+  .chip:hover{border-color:var(--pri);color:var(--pri)}
+  .entendi{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .entendi span{font-size:12px;padding:3px 9px;border-radius:999px;background:#dcfce7;border:1px solid #86efac;color:#166534}
+  .entendi span.falta{background:#f3f4f6;border-color:var(--line);color:var(--muted)}
+  .par{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0 0;background:#fff;cursor:pointer;font-size:13px}
+  .par:hover,.par.sel{border-color:var(--pri);background:#eef2ff}
+  #lMic.ouvindo{background:#fee2e2;color:var(--bad);animation:pulsar 1.2s infinite}
+  @keyframes pulsar{50%{opacity:.6}}
+  #fotoVer{max-width:100%;max-height:calc(100vh - 110px);display:block;margin:0 auto}
+  /* celular */
+  header{padding-top:max(12px, env(safe-area-inset-top))}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  @media(max-width:600px){
+    body{font-size:15px}
+    header{padding:8px 10px;padding-top:max(8px, env(safe-area-inset-top));gap:6px}
+    header h1{font-size:15px}
+    nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    nav::-webkit-scrollbar{display:none}
+    nav button{white-space:nowrap;padding:9px 12px;flex:0 0 auto}
+    .mes{margin-left:auto}
+    .mes strong{min-width:0;font-size:14px}
+    .mes button{width:38px;height:38px}
+    main{padding:10px 10px calc(96px + env(safe-area-inset-bottom))}
+    .lanc-acoes .btn{font-size:13px}
+    .kpis{grid-template-columns:1fr 1fr;gap:8px}
+    .kpi .val{font-size:18px}
+    .card{padding:12px;border-radius:10px}
+    .cats{grid-template-columns:1fr}
+    .card:has(>table){overflow-x:auto}
+    input,select{font-size:16px} /* evita o zoom automático do iPhone */
+    input[type=checkbox]{width:22px;height:22px}
+    th,td{padding:8px 6px}
+    form.linha label{flex:1 1 140px}
+    form.linha label.btn{flex:0 0 auto}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>💰 Controle Financeiro</h1>
+  <nav>
+    <button data-aba="painel" class="active">Painel</button>
+    <button data-aba="contas">Contas do mês</button>
+    <button data-aba="cartoes">Cartões e compras</button>
+    <button data-aba="ano">Visão do ano</button>
+    <button data-aba="importar">📥 Importar extratos</button>
+    <button data-aba="config">Configurações</button>
+  </nav>
+  <div class="mes">
+    <button id="mesAnt" title="Mês anterior">‹</button>
+    <strong id="mesLabel"></strong>
+    <button id="mesProx" title="Próximo mês">›</button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= PAINEL ================= -->
+  <section id="aba-painel">
+    <div class="grid kpis">
+      <div class="card kpi"><div class="lbl">Recebimentos</div><div class="val" id="kRec"></div><div class="sub" id="kRecSub"></div></div>
+      <div class="card kpi"><div class="lbl">Total de despesas</div><div class="val" id="kDesp"></div><div class="sub" id="kDespSub"></div></div>
+      <div class="card kpi"><div class="lbl">Receita × despesas</div><div class="val" id="kSaldo"></div><div class="sub" id="kSaldoSub"></div></div>
+      <div class="card kpi"><div class="lbl">📈 Investimentos</div><div class="val" id="kInv" style="color:var(--fixa)"></div><div class="sub" id="kInvSub"></div></div>
+      <div class="card kpi"><div class="lbl">🏦 Saldo bancário</div><div class="val" id="kBanco"></div><div class="sub">Dinheiro na conta (informe em Contas do mês)</div></div>
+      <div class="card kpi"><div class="lbl">Saldo final previsto</div><div class="val" id="kFinal"></div><div class="sub" id="kFinalSub"></div></div>
+      <div class="card kpi"><div class="lbl">Falta pagar</div><div class="val" id="kFalta"></div><div class="sub" id="kFaltaSub"></div></div>
+    </div>
+
+    <h2><span class="tag var">VARIÁVEIS</span> Tetos de gastos <small id="tetoResumo"></small></h2>
+    <div class="grid cats" id="painelTetos"></div>
+    <div class="card" style="margin-top:14px" id="painelSemTeto"></div>
+
+    <div class="grid split" style="margin-top:4px">
+      <div>
+        <h2>📅 Contas a pagar <small id="aPagarResumo"></small></h2>
+        <div class="card"><table><tbody id="tbAPagar"></tbody></table></div>
+      </div>
+      <div>
+        <h2>Para onde vai o dinheiro</h2>
+        <div class="card"><table><tbody id="tbOnde"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTAS DO MÊS ================= -->
+  <section id="aba-contas" class="hidden">
+    <div class="acoes">
+      <label class="mini"><input type="checkbox" id="mostrarZeradas"> Mostrar contas zeradas</label>
+    </div>
+    <div class="grid split">
+      <div class="card">
+        <h3><span class="tag fixa">FIXAS</span> Despesas fixas</h3>
+        <table>
+          <thead><tr><th>Conta</th><th class="num">Venc.</th><th class="num">Valor</th><th class="num">% renda</th><th>Pago</th></tr></thead>
+          <tbody id="tbContas"></tbody>
+        </table>
+        <h3 style="margin-top:20px">📈 Investimentos <span class="mini">(não entram no total de despesas)</span></h3>
+        <table>
+          <thead><tr><th>Investimento</th><th class="num">Dia</th><th class="num">Valor</th><th class="num">% renda</th><th>Feito</th></tr></thead>
+          <tbody id="tbInvest"></tbody>
+        </table>
+        <h3 style="margin-top:20px"><span class="tag cart">CARTÕES</span> Faturas</h3>
+        <table>
+          <thead><tr><th>Cartão</th><th class="num">Venc.</th><th class="num">Fatura</th><th class="num">% renda</th><th>Pago</th></tr></thead>
+          <tbody id="tbFaturas"></tbody>
+        </table>
+        <p class="mini">O valor da fatura é a soma das compras lançadas em "Cartões e compras".</p>
+      </div>
+      <div class="card">
+        <h3>💵 Recebimentos</h3>
+        <table>
+          <thead><tr><th>Origem</th><th class="num">Valor</th><th>Recebido</th></tr></thead>
+          <tbody id="tbReceitas"></tbody>
+        </table>
+        <form class="linha" id="formRecUnica" style="margin-top:10px">
+          <select id="nUnRec" required style="flex:1;min-width:180px"></select>
+          <input id="nUnValor" type="number" step="0.01" min="0.01" placeholder="Valor" class="v" required>
+          <button class="btn sec">+ Adicionar só neste mês</button>
+        </form>
+        <p class="mini">Escolha um recebimento cadastrado e o valor: ele entra <b>só neste mês</b> (marcado com 1×), sem mudar os outros meses. Para cadastrar um tipo novo, use Configurações → Recebimentos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CARTÕES E COMPRAS ================= -->
+  <section id="aba-cartoes" class="hidden">
+    <div class="card">
+      <form class="linha" id="formCompra">
+        <label style="flex:1;min-width:170px">Descrição<input id="cDesc" placeholder="Ex: Mercado, Combustível, Passeio..." required autocomplete="off"></label>
+        <label>Categoria<select id="cCat"></select></label>
+        <label>Cartão / forma<select id="cCartao"></select></label>
+        <label>Valor total (R$)<input type="number" step="0.01" min="0.01" id="cValor" required class="v"></label>
+        <label>Parcelas<input type="number" min="1" max="72" value="1" id="cParc" style="width:70px"></label>
+        <button class="btn" type="submit">Lançar</button>
+      </form>
+      <p class="mini" id="cInfo" style="margin-bottom:0"></p>
+    </div>
+    <div class="acoes">
+      <select id="fCartao"><option value="">Todos os cartões</option></select>
+      <select id="fCat"><option value="">Todas as categorias</option></select>
+      <input id="fBusca" placeholder="Buscar descrição..." style="min-width:200px">
+    </div>
+    <div id="listaCompras"></div>
+  </section>
+
+  <!-- ================= ANO ================= -->
+  <section id="aba-ano" class="hidden">
+    <div class="card tabwrap"><table class="ano" id="tbAno"></table></div>
+    <p class="mini">Clique no nome de um mês para abri-lo.</p>
+  </section>
+
+  <!-- ================= IMPORTAR EXTRATOS ================= -->
+  <section id="aba-importar" class="hidden">
+    <div class="card">
+      <form class="linha" id="formExtrato" onsubmit="return false">
+        <label>O que é o arquivo?
+          <select id="exTipo">
+            <option value="cartao">Fatura do cartão de crédito</option>
+            <option value="banco">Extrato da conta bancária</option>
+          </select>
+        </label>
+        <label id="exCartaoBox">Cartão (pessoa)<select id="exCartao"></select></label>
+        <label class="btn">Escolher arquivo (OFX, CSV ou Excel)<input type="file" id="exArquivo" class="hidden"></label>
+      </form>
+      <p class="mini" id="exDestino" style="margin-bottom:0"></p>
+      <p class="mini" style="margin-bottom:0">Prefira <b>OFX</b> (no internet banking: "exportar" → "OFX" ou "Money/Quicken"). CSV e Excel também funcionam: o app tenta achar as colunas sozinho e você pode ajustar.</p>
+      <p id="exStatus" class="mini" style="margin-bottom:0"></p>
+    </div>
+
+    <div id="exMapa" class="card hidden" style="margin-top:14px">
+      <h3>Colunas do arquivo</h3>
+      <form class="linha" onsubmit="return false">
+        <label>Data<select id="mapData"></select></label>
+        <label>Descrição<select id="mapDesc"></select></label>
+        <label>Valor<select id="mapValor"></select></label>
+        <label>Crédito (se for coluna separada)<select id="mapValor2"></select></label>
+        <label>Saldo (opcional)<select id="mapSaldo"></select></label>
+      </form>
+    </div>
+
+    <div id="exPrevia" class="card hidden" style="margin-top:14px">
+      <div class="acoes" style="margin-top:0">
+        <h3 style="margin:0" id="exTitulo"></h3>
+        <label class="mini"><input type="checkbox" id="exInverter"> Inverter sinal dos valores</label>
+      </div>
+      <div id="exSaldoBox" class="nota hidden"></div>
+      <div class="tabwrap"><table>
+        <thead><tr><th><input type="checkbox" id="exTodos" title="Marcar/desmarcar todos"></th><th>Data</th><th>Descrição</th><th>Parcela</th><th>Categoria</th><th class="num">Valor</th></tr></thead>
+        <tbody id="exLinhas"></tbody>
+      </table></div>
+      <div class="acoes">
+        <label class="mini" id="exSubstBox"><input type="checkbox" id="exSubstituir" checked> Substituir as compras deste cartão neste mês pelas do arquivo (evita duplicar parcelas)</label>
+      </div>
+      <div class="acoes">
+        <button class="btn" id="exAplicar">Importar</button>
+        <button class="btn sec" id="exCancelar">Cancelar</button>
+        <span class="mini" id="exResumo"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONFIGURAÇÕES ================= -->
+  <section id="aba-config" class="hidden">
+    <div class="grid split">
+      <div class="card">
+        <h3><span class="tag fixa">FIXAS</span> Contas fixas</h3>
+        <p class="mini">O valor padrão é usado nos meses que você ainda não editou. Deixe 0 para contas eventuais (IPVA, IPTU, seguro anual).</p>
+        <table><thead><tr><th>Nome</th><th class="num">Dia venc.</th><th class="num">Valor padrão</th><th title="Investimento: não conta como despesa">📈 Invest.</th><th></th></tr></thead><tbody id="cfgContas"></tbody></table>
+        <form class="linha" id="formConta" style="margin-top:10px">
+          <input id="nContaNome" placeholder="Nova conta" required style="flex:1">
+          <input id="nContaVenc" type="number" min="0" max="31" placeholder="Dia" style="width:70px">
+          <input id="nContaValor" type="number" step="0.01" min="0" placeholder="Valor" class="v">
+          <button class="btn sec">Adicionar</button>
+        </form>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="card">
+          <h3><span class="tag var">VARIÁVEIS</span> Categorias e tetos</h3>
+          <p class="mini">Teto do mês selecionado no topo. Ao mudar, vale deste mês em diante. Coloque 0 se a categoria não tiver limite.</p>
+          <table><thead><tr><th>Categoria</th><th class="num">Teto mensal</th><th></th></tr></thead><tbody id="cfgCats"></tbody></table>
+          <form class="linha" id="formCat" style="margin-top:10px">
+            <input id="nCatNome" placeholder="Nova categoria" required style="flex:1">
+            <input id="nCatTeto" type="number" step="0.01" min="0" placeholder="Teto" class="v">
+            <button class="btn sec">Adicionar</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>💵 Recebimentos</h3>
+          <table><thead><tr><th>Nome</th><th class="num">Valor padrão</th><th>Repete</th><th></th></tr></thead><tbody id="cfgRec"></tbody></table>
+          <form class="linha" id="formRec" style="margin-top:10px">
+            <input id="nRecNome" placeholder="Novo recebimento" required style="flex:1">
+            <input id="nRecValor" type="number" step="0.01" min="0" placeholder="Valor" class="v">
+            <label class="mini" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="nRecUnica"> Só no mês selecionado</label>
+            <button class="btn sec">Adicionar</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3><span class="tag cart">CARTÕES</span> Cartões</h3>
+          <table><thead><tr><th>Nome</th><th class="num" title="Dia do vencimento da fatura">Vencimento</th><th class="num" title="A partir deste dia, as compras entram na fatura do mês seguinte">Melhor dia de compra</th><th></th></tr></thead><tbody id="cfgCartoes"></tbody></table>
+          <form class="linha" id="formCartao" style="margin-top:10px">
+            <input id="nCartaoNome" placeholder="Novo cartão" required style="flex:1">
+            <input id="nCartaoVenc" type="number" min="1" max="31" placeholder="Venc." title="Dia do vencimento" style="width:80px">
+            <input id="nCartaoMelhor" type="number" min="1" max="31" placeholder="Melhor dia" title="Melhor dia de compra" style="width:100px">
+            <button class="btn sec">Adicionar</button>
+          </form>
+          <p class="mini" style="margin-bottom:0">Melhor dia de compra: o que for comprado <b>do melhor dia em diante</b> entra na fatura do mês seguinte. Ex.: melhor dia 2 → compras de 02/12 a 01/01 vão para janeiro; compra em 01/12 fica em dezembro.</p>
+        </div>
+      </div>
+    </div>
+    <h2>📥 Importar planilha (.xlsx)</h2>
+    <div class="card">
+      <form class="linha" id="formPlanilha">
+        <label>Ano da planilha<input type="number" id="anoPlanilha" min="2000" max="2100" style="width:100px" required></label>
+        <label class="btn">Escolher planilha e importar<input type="file" id="arqPlanilha" accept=".xlsx" class="hidden"></label>
+      </form>
+      <p class="mini" style="margin-bottom:0">Substitui apenas os meses do ano escolhido (contas, recebimentos e compras dos cartões). Os outros anos e as compras em dinheiro/débito são mantidos.
+      Se a planilha tiver várias abas, é lida a aba com o nome do ano (ex.: <b>2027</b>). A planilha precisa estar no mesmo modelo da <b>contas.xlsx</b>. Recomendado: exporte um backup antes.</p>
+      <p id="statusPlanilha" class="mini" style="margin-bottom:0"></p>
+    </div>
+    <h2>Backup e dados</h2>
+    <div class="acoes">
+      <button class="btn sec" id="exportar">Exportar backup (.json)</button>
+      <label class="btn sec">Importar backup<input type="file" id="importar" accept=".json" class="hidden"></label>
+      <button class="btn perigo" id="zerar">Apagar tudo</button>
+    </div>
+    <p class="mini" id="origemDados"></p>
+  </section>
+</main>
+
+<!-- ================= LANÇAMENTO RÁPIDO (foto / voz) ================= -->
+<div class="fabs">
+  <button class="fab sec" id="fabVoz" title="Lançar despesa por voz" aria-label="Lançar despesa por voz">🎤</button>
+  <button class="fab" id="fabLanc" title="Lançar despesa (foto, voz ou texto)" aria-label="Lançar despesa">＋</button>
+</div>
+<dialog id="dlgLanc">
+  <form id="formLanc" onsubmit="return false">
+    <div class="dlg-topo"><h3 style="margin:0">Lançar despesa</h3><button type="button" class="icon" id="lFechar" aria-label="Fechar">✕</button></div>
+    <div class="lanc-acoes">
+      <label class="btn sec">📷 Tirar foto<input type="file" accept="image/*" capture="environment" id="lCamera" class="hidden"></label>
+      <label class="btn sec">🖼️ Escolher imagem<input type="file" accept="image/*" id="lGaleria" class="hidden"></label>
+      <button type="button" class="btn sec" id="lMic">🎤 Falar</button>
+    </div>
+    <div id="lFotoBox" class="hidden">
+      <img id="lImg" alt="Foto do recibo">
+      <div>
+        <div id="lOcr" class="mini"></div>
+        <div id="lValores" class="mini"></div>
+        <details class="mini"><summary>Texto lido da foto</summary><pre id="lTexto"></pre></details>
+        <button type="button" class="icon" id="lTirarFoto">✕ remover foto</button>
+      </div>
+    </div>
+    <label class="campo">Diga ou digite o que foi
+      <input id="lFrase" autocomplete="off" placeholder='Ex.: "geladeira 3.000 em 10 parcelas a partir de janeiro"'>
+    </label>
+    <div id="lVozStatus" class="mini"></div>
+    <div id="lEntendi" class="entendi"></div>
+    <div class="lanc-grid">
+      <label class="campo largo">Descrição<input id="lDesc" required autocomplete="off"></label>
+      <label class="campo">Valor total (R$)<input type="number" step="0.01" min="0.01" id="lValor" required inputmode="decimal"></label>
+      <label class="campo">Data da compra<input type="date" id="lData" required></label>
+      <label class="campo">Categoria<select id="lCat"></select></label>
+      <label class="campo">Cartão / forma<select id="lCartao"></select></label>
+      <label class="campo">Parcelas<input type="number" min="1" max="72" value="1" id="lParc" inputmode="numeric"></label>
+      <label class="campo">Vencimento (opcional)<input type="date" id="lVenc"></label>
+      <label class="campo largo">Mês da 1ª parcela<select id="lMes"></select></label>
+    </div>
+    <p class="mini" id="lResumo"></p>
+    <div class="acoes"><button class="btn" type="submit" id="lSalvar">Salvar despesa</button><button class="btn sec" type="button" id="lCancelar">Cancelar</button></div>
+  </form>
+</dialog>
+<dialog id="dlgFoto"><div class="dlg-topo"><b id="fotoTitulo"></b><button type="button" class="icon" onclick="this.closest('dialog').close()" aria-label="Fechar">✕</button></div><img id="fotoVer" alt="Foto do recibo"></dialog>
+
+<script src="dados-planilha.js" onerror="window.DADOS_PLANILHA=null"></script>
+<script>
+const KEY = 'controle-financeiro-v2';
+const brl = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pct = v => isFinite(v) ? (v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%' : '—';
+const uid = p => p + Math.random().toString(36).slice(2,9);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const r2 = v => Math.round(v*100)/100;
+
+/* ---------- dados ---------- */
+const modeloVazio = () => ({
+  versao:2, origem:'novo',
+  categorias:[
+    {id:'mercado',nome:'Mercado',teto:2000},{id:'combustivel',nome:'Combustível',teto:700},{id:'passeio',nome:'Lazer / Passeio',teto:600},
+    {id:'farmacia',nome:'Farmácia',teto:0},{id:'saude',nome:'Saúde',teto:0},{id:'pet',nome:'Pet',teto:0},
+    {id:'transporte',nome:'Transporte',teto:0},{id:'compras',nome:'Compras / Outros',teto:0}],
+  cartoes:[{id:'dinheiro',nome:'Dinheiro / Débito / Pix',venc:0}],
+  contas:[], receitas:[], meses:{}, compras:[]
+});
+const clonar = o => JSON.parse(JSON.stringify(o));
+/* Banco de dados no próprio aparelho (IndexedDB). O localStorage fica só como cópia rápida para abrir o app. */
+const BANCO = {
+  _db: null,
+  abrir(){ return this._db ||= new Promise((ok, erro) => {
+    if (!window.indexedDB) return erro(new Error('IndexedDB indisponível'));
+    const r = indexedDB.open('controle-financeiro', 2);
+    r.onupgradeneeded = () => { for (const s of ['dados','fotos']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error);
+  }); },
+  async _get(store, k){ const b = await this.abrir(); return new Promise((ok, erro) => { const q = b.transaction(store).objectStore(store).get(k); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => erro(q.error); }); },
+  async _mudar(store, f){ const b = await this.abrir(); return new Promise((ok, erro) => { const t = b.transaction(store,'readwrite'); f(t.objectStore(store)); t.oncomplete = ok; t.onerror = () => erro(t.error); }); },
+  ler(){ return this._get('dados', KEY); },
+  gravar(v){ return this._mudar('dados', s => s.put(v, KEY)); },
+  // fotos dos recibos: ficam separadas, uma por despesa
+  lerFoto(id){ return this._get('fotos', id); },
+  gravarFoto(id, blob){ return this._mudar('fotos', s => s.put(blob, id)); },
+  apagarFoto(id){ return this._mudar('fotos', s => s.delete(id)); }
+};
+let db;
+try { db = JSON.parse(localStorage.getItem(KEY)); } catch { db = null; }
+if (!db) db = window.DADOS_PLANILHA ? clonar(window.DADOS_PLANILHA) : modeloVazio();
+const salvar = () => {
+  db.salvoEm = Date.now();
+  const copia = clonar(db);
+  BANCO.gravar(copia).catch(e => console.warn('Não foi possível salvar no banco do aparelho', e));
+  try { localStorage.setItem(KEY, JSON.stringify(copia)); } catch (e) { /* cópia rápida cheia: o banco IndexedDB continua com tudo */ }
+};
+// Carrega o banco do aparelho; se ele tiver dados mais novos que a cópia rápida, usa ele
+async function carregarBanco(){
+  try {
+    navigator.storage?.persist?.();   // pede ao celular para não apagar os dados sozinho
+    const salvo = await BANCO.ler();
+    if (salvo && (salvo.salvoEm || 0) > (db.salvoEm || 0)) { db = prepararDb(salvo); render(); }
+    else if (!salvo || (db.salvoEm || 0) > (salvo.salvoEm || 0)) salvar();
+  } catch (e) { console.warn('Banco do aparelho indisponível, usando o armazenamento do navegador', e); }
+}
+// O item "DINHEIRO" da planilha é o saldo bancário: tira dos recebimentos e guarda como saldo de cada mês
+function migrarDinheiro(d){
+  const r = d.receitas.find(x => x.nome.trim().toUpperCase() === 'DINHEIRO'); if (!r) return d;
+  for (const [m, dm] of Object.entries(d.meses)) {
+    const v = dm.receitas?.[r.id]?.valor; if (v && !dm.saldoBanco) dm.saldoBanco = v;
+    if (dm.receitas) delete dm.receitas[r.id];
+  }
+  d.receitas = d.receitas.filter(x => x !== r);
+  return d;
+}
+// Contas com "INVEST" no nome são investimentos (não despesas), a menos que você mude em Configurações
+const ehInvestimento = nome => /INVEST/i.test(nome);
+function prepararDb(d){
+  d = migrarDinheiro(d);
+  d.contas.forEach(c => { if (c.invest === undefined) c.invest = ehInvestimento(c.nome); });
+  return d;
+}
+db = prepararDb(db);
+
+/* ---------- datas ---------- */
+const hoje = new Date();
+const mesHoje = `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}`;
+let mes = mesHoje;
+const desloca = (m,n) => { const [a,b]=m.split('-').map(Number); const d=new Date(a,b-1+n,1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; };
+const difMeses = (a,b) => { const [a1,a2]=a.split('-').map(Number), [b1,b2]=b.split('-').map(Number); return (b1-a1)*12 + (b2-a2); };
+const nomeMes = (m, curto) => { const [a,b]=m.split('-').map(Number); return new Date(a,b-1,1).toLocaleDateString('pt-BR', curto?{month:'short'}:{month:'long',year:'numeric'}).replace('.',''); };
+
+/* ---------- categorização automática (mesma lógica da planilha) ---------- */
+function categoriaPorTexto(desc){
+  const u = String(desc).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+  const regras = [
+    [/PASSEIO|PASSEUI|9ASSEIO|LAZER|IFOOD|PIZZA|LANCHE|SORVETE|CINEMA/,'passeio'],
+    [/M\.? ?LIVRE|MERCADO LIVRE|M\. PAGO/,'compras'],
+    [/MERCADO|MERECADO|MEERCADO|SUPERMERC|ATACAD|ASSAI|PADARI|ACOUGUE|OVOS|MARMITA|HORTIFRUTI|SACOLAO/,'mercado'],
+    [/COMBUSTIVEL|GASOLINA|ETANOL|POSTO/,'combustivel'],
+    [/FARMACI|REMEDIO|DROGA/,'farmacia'],
+    [/PET|VETERINARIO|TOB|RACAO|BANHO|TOSA/,'pet'],
+    [/MEDICO|DERMATO|EXAME|NUTR|DENTISTA|CONSULTA/,'saude'],
+    [/UBER|UBBER|ESTACIONAMENTO|TAG|CARRO|OLEO|PEDAGIO/,'transporte'],
+  ];
+  for (const [re,id] of regras) if (re.test(u)) return id;
+  return 'compras';
+}
+// Na importação, Mercado/Combustível/Passeio seguem exatamente a regra da planilha
+// (SUMIF por "*mercado*", "*combustivel*" e "*passeio*"), para os tetos e o saldo baterem com ela.
+function categoriaImportacao(desc){
+  const u = String(desc).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+  if (u.includes('PASSEIO')) return 'passeio';
+  if (u.includes('MERCADO')) return 'mercado';
+  if (u.includes('COMBUSTIVEL')) return 'combustivel';
+  const c = categoriaPorTexto(desc);
+  return ['passeio','mercado','combustivel'].includes(c) ? 'compras' : c;
+}
+function sugerirCategoria(desc){
+  const id = categoriaPorTexto(desc);
+  if (db.categorias.some(c=>c.id===id)) return id;
+  const u = desc.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+  const regras = [
+    [/PASSEIO|LAZER|IFOOD|PIZZA|LANCHE|SORVETE|CINEMA/,'passeio'],
+    [/M\.? ?LIVRE|MERCADO LIVRE|M\. PAGO/,'compras'],
+    [/MERCADO|PADARI|ACOUGUE|OVOS|MARMITA|HORTIFRUTI/,'mercado'],
+    [/COMBUSTIVEL|GASOLINA|ETANOL|POSTO/,'combustivel'],
+    [/FARMACI|REMEDIO|DROGA/,'farmacia'],
+    [/PET|VETERINARIO|TOB|RACAO|BANHO|TOSA/,'pet'],
+    [/MEDICO|DERMATO|EXAME|NUTRI|DENTISTA|CONSULTA/,'saude'],
+    [/UBER|ESTACIONAMENTO|TAG|CARRO|OLEO|PEDAGIO/,'transporte'],
+  ];
+  for (const [re,id] of regras) if (re.test(u) && db.categorias.some(c=>c.id===id)) return id;
+  return db.categorias.find(c=>c.id==='compras') ? 'compras' : db.categorias[0]?.id;
+}
+
+/* ---------- importação da planilha .xlsx (lida direto no navegador) ---------- */
+async function lerXlsx(buf, ano){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (dv.getUint32(i,true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('O arquivo não parece ser uma planilha .xlsx.');
+  const arquivos = {}; let p = dv.getUint32(eocd+16,true); const n = dv.getUint16(eocd+10,true);
+  for (let i = 0; i < n; i++){
+    if (dv.getUint32(p,true) !== 0x02014b50) break;
+    const metodo = dv.getUint16(p+10,true), tam = dv.getUint32(p+20,true);
+    const nl = dv.getUint16(p+28,true), el = dv.getUint16(p+30,true), cl = dv.getUint16(p+32,true), loc = dv.getUint32(p+42,true);
+    const nome = new TextDecoder().decode(u8.subarray(p+46, p+46+nl));
+    arquivos[nome] = {metodo, tam, loc}; p += 46 + nl + el + cl;
+  }
+  const ler = async nome => {
+    const a = arquivos[nome]; if (!a) return null;
+    const ini = a.loc + 30 + dv.getUint16(a.loc+26,true) + dv.getUint16(a.loc+28,true);
+    let dados = u8.subarray(ini, ini + a.tam);
+    if (a.metodo === 8) dados = new Uint8Array(await new Response(new Blob([dados]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    return new DOMParser().parseFromString(new TextDecoder().decode(dados), 'application/xml');
+  };
+  const textoDe = el => [...el.getElementsByTagName('t')].filter(t=>t.parentNode.nodeName!=='rPh').map(t=>t.textContent).join('');
+  const sst = await ler('xl/sharedStrings.xml');
+  const strings = sst ? [...sst.getElementsByTagName('si')].map(textoDe) : [];
+  // aba com o nome do ano (ex.: "2027"); se a planilha tiver uma aba só, usa ela
+  const wb = await ler('xl/workbook.xml'), rels = await ler('xl/_rels/workbook.xml.rels');
+  const abas = [...wb.getElementsByTagName('sheet')];
+  let aba = ano == null ? abas[0] : abas.find(a => (a.getAttribute('name')||'').trim() === String(ano));
+  if (!aba) {
+    if (abas.length === 1) aba = abas[0];
+    else throw new Error(`A planilha não tem uma aba chamada "${ano}". Abas encontradas: ${abas.map(a=>'"'+a.getAttribute('name')+'"').join(', ')}. Escolha o ano igual ao nome da aba.`);
+  }
+  const rid = aba.getAttribute('r:id') || aba.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+  let alvo = [...rels.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===rid)?.getAttribute('Target') || 'worksheets/sheet1.xml';
+  alvo = alvo.startsWith('/') ? alvo.slice(1) : 'xl/' + alvo;
+  const sh = await ler(alvo);
+  const cel = {};
+  for (const c of sh.getElementsByTagName('c')){
+    const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0]?.textContent;
+    let val = v;
+    if (t === 's') val = strings[+v];
+    else if (t === 'inlineStr') val = textoDe(c);
+    if (val !== undefined && val !== null && val !== '') cel[c.getAttribute('r')] = val;
+  }
+  return cel;
+}
+
+function planilhaParaDados(cel, ano){
+  const colNome = n => { let s=''; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; };
+  const V = (c,r) => cel[c+r];
+  const Num = (c,r) => { const x = parseFloat(V(c,r)); return isFinite(x) ? Math.round(x*1e6)/1e6 : 0; };
+  const Pago = (c,r) => String(V(c,r)??'').trim().toUpperCase() === 'P';
+  const meses = Array.from({length:12},(_,i)=>{ const vc=3+3*i; return {mes:`${ano}-${String(i+1).padStart(2,'0')}`, val:colNome(vc), st:colNome(vc+1), desc:colNome(vc-1)}; });
+  const padrao = r => { const nov=Num(meses[10].val,r), dez=Num(meses[11].val,r); return nov && dez ? Math.min(nov,dez) : 0; };
+  const dadosMeses = {}; meses.forEach(m=>dadosMeses[m.mes]={contas:{},receitas:{},faturaPaga:{}});
+
+  if (!String(V('A',2)??'').toUpperCase().includes('CASA') || !String(V('A',52)??'').toUpperCase().includes('PAGAMENTO'))
+    throw new Error('A planilha não está no formato esperado (contas na coluna A a partir da linha 2 e recebimentos a partir da linha 52).');
+
+  const contas = [], usados = {};
+  [2,3,4,5,6,7,12,13,14,15,16,17,18,24,25,26,27,28,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46].forEach(r=>{
+    let nome = String(V('A',r)??'').replace(/\s+(VCTO|VCO|vencimento)\s*$/i,'').replace(/\s{2,}/g,' ').trim();
+    if (!nome) return;
+    if (usados[nome]) nome = `${nome} (${++usados[nome]})`; else usados[nome] = 1;
+    const id = 'f' + (contas.length+1);
+    contas.push({id, nome, venc: Math.round(Num('B',r)), valor: padrao(r), invest: /INVEST/i.test(nome)});
+    meses.forEach(m=>dadosMeses[m.mes].contas[id] = {valor:Num(m.val,r), pago:Pago(m.st,r)});
+  });
+
+  const receitas = [];
+  // linha 64 (DINHEIRO) = saldo bancário, não é recebimento
+  meses.forEach(m=>dadosMeses[m.mes].saldoBanco = Num(m.val,64));
+  // a sobra dos tetos de um mês usa o status (P) das linhas MERCADO/GASOLINA/LAZER da coluna do mês anterior
+  // (janeiro depende do arquivo do ano anterior: considera encerrado)
+  const tetosAno = {mercado:Num('AM',2) || 2000, combustivel:Num('AN',2) || 700, passeio:Num('AO',2) || 600};
+  meses.forEach(m=>dadosMeses[m.mes].tetos = {...tetosAno});
+  meses.forEach((m,i)=>{ dadosMeses[m.mes].tetosFechados = i===0 ? {mercado:true, combustivel:true, passeio:true}
+    : {mercado:Pago(meses[i-1].st,9), combustivel:Pago(meses[i-1].st,11), passeio:Pago(meses[i-1].st,30)}; });
+  [52,53,54,55,56,57,58,59,60,61].forEach(r=>{
+    const nome = String(V('A',r)??'').trim(); if (!nome) return;
+    const id = 'r' + (receitas.length+1);
+    receitas.push({id, nome, valor: padrao(r)});
+    meses.forEach(m=>dadosMeses[m.mes].receitas[id] = {valor:Num(m.val,r), recebido:Pago(m.st,r)});
+  });
+
+  const cartoes = [
+    {id:'visa-dunga', nome:'Cartão Visa (Dunga)', venc:Math.round(Num('B',22)), ini:93,  fim:249, linha:22},
+    {id:'visa-rose',  nome:'Cartão Visa (Rose)',  venc:Math.round(Num('B',23)), ini:255, fim:295, linha:23},
+  ];
+  const compras = [];
+  for (const k of cartoes) for (const m of meses){
+    dadosMeses[m.mes].faturaPaga[k.id] = Pago(m.st, k.linha);
+    for (let r = k.ini; r <= k.fim; r++){
+      const valor = Num(m.val, r); if (!valor) continue;
+      let desc = String(V(m.desc, r) ?? '').trim(), pIni = 1, pTot = 1;
+      const x = desc.match(/^(.*?)\s*(\d+)\s*\/\s*(\d+)\s*$/);
+      if (m === meses[11] && x && +x[2] >= 1 && +x[2] < +x[3]) { desc = x[1].trim(); pIni = +x[2]; pTot = +x[3]; }
+      if (!desc) desc = 'Sem descrição';
+      compras.push({id:'p'+(compras.length+1), mes:m.mes, desc, cat:categoriaImportacao(desc), cartao:k.id, valor, pIni, pTot});
+    }
+  }
+  const base = modeloVazio();
+  base.categorias.find(c=>c.id==='mercado').teto = Num('AM',2) || 2000;
+  base.categorias.find(c=>c.id==='combustivel').teto = Num('AN',2) || 700;
+  base.categorias.find(c=>c.id==='passeio').teto = Num('AO',2) || 600;
+  return {...base, origem:`planilha (${ano}), importada em ${new Date().toLocaleDateString('pt-BR')}`,
+    cartoes:[...cartoes.map(({id,nome,venc})=>({id,nome,venc})), {id:'dinheiro',nome:'Dinheiro / Débito / Pix',venc:0}],
+    contas, receitas, meses:dadosMeses, compras};
+}
+
+// Junta a planilha importada aos dados atuais: substitui só o ano importado e mantém os demais.
+function mesclarAno(novo, ano){
+  const noAno = m => m.startsWith(ano + '-');
+  const mesclarLista = (atual, nova) => { const out = atual.map(a => ({...a, ...(nova.find(n=>n.id===a.id)||{})})); nova.forEach(n=>{ if(!out.some(o=>o.id===n.id)) out.push(n); }); return out; };
+  const investAntes = Object.fromEntries(db.contas.map(c=>[c.id, c.invest]));
+  db.contas = mesclarLista(db.contas, novo.contas);
+  db.contas.forEach(c => { if (investAntes[c.id] !== undefined) c.invest = investAntes[c.id]; });
+  db.receitas = mesclarLista(db.receitas, novo.receitas);
+  const din = db.cartoes.find(k=>k.id==='dinheiro') || novo.cartoes.find(k=>k.id==='dinheiro');
+  db.cartoes = [...mesclarLista(db.cartoes.filter(k=>k.id!=='dinheiro'), novo.cartoes.filter(k=>k.id!=='dinheiro')), din];
+  // meses já existentes sem teto próprio guardam o teto atual, para não mudarem com a planilha de outro ano
+  const tetosAtuais = Object.fromEntries(db.categorias.map(c=>[c.id, c.teto||0]));
+  for (const dm of Object.values(db.meses)) if (!dm.tetos) dm.tetos = {...tetosAtuais};
+  for (const c of novo.categorias) { const e = db.categorias.find(x=>x.id===c.id); if (!e) db.categorias.push(c); else if (['mercado','combustivel','passeio'].includes(c.id)) e.teto = c.teto; }
+  for (const m of Object.keys(db.meses)) if (noAno(m)) delete db.meses[m];
+  Object.assign(db.meses, novo.meses);
+  const cartoesPlanilha = new Set(novo.cartoes.filter(k=>k.id!=='dinheiro').map(k=>k.id));
+  const primeiro = `${ano}-01`;
+  db.compras = db.compras.filter(c => !(cartoesPlanilha.has(c.cartao) && c.mes >= primeiro && noAno(c.mes)));
+  // parcelas de anos anteriores que entrariam no ano importado: a planilha nova já as traz, então param antes
+  for (const c of db.compras) if (cartoesPlanilha.has(c.cartao) && c.mes < primeiro && difMeses(c.mes, primeiro) <= c.pTot - c.pIni)
+    c.ate = desloca(primeiro, -1);
+  // compras de anos seguintes geradas por uma importação anterior deste mesmo ano continuam valendo
+  const pre = 'i' + ano + '-';
+  const prox = `${+ano+1}-01`, temAnoSeguinte = db.compras.some(c => cartoesPlanilha.has(c.cartao) && c.mes.startsWith((+ano+1) + '-'));
+  db.compras.push(...novo.compras.map(c => ({...c, id: pre + c.id, ...(temAnoSeguinte ? {ate: `${ano}-12`} : {})})));
+  db.origem = novo.origem;
+}
+
+/* ---------- cálculos ---------- */
+const dadosMes = m => (db.meses[m] ||= {contas:{},receitas:{},faturaPaga:{}});
+const contaMes = (c,m) => db.meses[m]?.contas?.[c.id] ?? {valor:c.valor||0, pago:false};
+// recebimento não recorrente (r.unica): só existe no mês r.mes; nos outros meses vale zero
+const receitaMes = (r,m) => (r.unica && r.mes !== m) ? {valor:0, recebido:false} : (db.meses[m]?.receitas?.[r.id] ?? {valor:r.valor||0, recebido:false});
+const faturaPaga = (id,m) => !!db.meses[m]?.faturaPaga?.[id];
+const saldoBanco = m => db.meses[m]?.saldoBanco || 0;
+// "P" na linha de sobra do teto na planilha: a sobra não é mais reservada no saldo final
+const tetoFechado = (m,id) => !!db.meses[m]?.tetosFechados?.[id];
+// Teto do mês: o da planilha daquele ano (importado) ou, se não houver, o teto de Configurações
+const tetoDe = (c,m) => db.meses[m]?.tetos?.[c.id] ?? c.teto ?? 0;
+const nomeCat = id => db.categorias.find(c=>c.id===id)?.nome ?? '(sem categoria)';
+const nomeCartao = id => db.cartoes.find(c=>c.id===id)?.nome ?? '(cartão excluído)';
+
+function comprasDoMes(m){
+  const out = [];
+  for (const c of db.compras){
+    const d = difMeses(c.mes, m);
+    if (d >= 0 && d <= c.pTot - c.pIni && !(c.ate && m > c.ate)) out.push({...c, parcela: c.pIni + d});
+  }
+  return out;
+}
+function totais(m){
+  const cm = comprasDoMes(m);
+  const receitas = db.receitas.reduce((s,r)=>s+receitaMes(r,m).valor,0);
+  const recebido = db.receitas.reduce((s,r)=>s+(receitaMes(r,m).recebido?receitaMes(r,m).valor:0),0);
+  const desp = db.contas.filter(c=>!c.invest), inv = db.contas.filter(c=>c.invest);
+  const fixas = desp.reduce((s,c)=>s+contaMes(c,m).valor,0);
+  const fixasPagas = desp.reduce((s,c)=>s+(contaMes(c,m).pago?contaMes(c,m).valor:0),0);
+  // investimentos: não são despesa, mas o dinheiro ainda sai da conta (entra no saldo final)
+  const investimentos = inv.reduce((s,c)=>s+contaMes(c,m).valor,0);
+  const investFeitos = inv.reduce((s,c)=>s+(contaMes(c,m).pago?contaMes(c,m).valor:0),0);
+  const fatura = {}; for (const k of db.cartoes) fatura[k.id] = 0;
+  for (const c of cm) fatura[c.cartao] = (fatura[c.cartao]||0) + c.valor;
+  const cartoes = db.cartoes.filter(k=>k.id!=='dinheiro').reduce((s,k)=>s+(fatura[k.id]||0),0);
+  const cartoesPagos = db.cartoes.filter(k=>k.id!=='dinheiro').reduce((s,k)=>s+(faturaPaga(k.id,m)?fatura[k.id]||0:0),0);
+  const dinheiro = fatura['dinheiro'] || 0;
+  const porCat = {}; for (const c of cm) porCat[c.cat] = (porCat[c.cat]||0) + c.valor;
+  const despesas = fixas + cartoes + dinheiro;
+  const faltaPagar = (fixas - fixasPagas) + (cartoes - cartoesPagos), aReceber = receitas - recebido;
+  // sobra dos tetos: o que ainda pode ser gasto em mercado/combustível/lazer (a planilha reserva esse valor)
+  const sobraTetos = db.categorias.filter(c=>tetoDe(c,m)>0 && !tetoFechado(m,c.id)).reduce((s,c)=>s+Math.max(0, tetoDe(c,m)-(porCat[c.id]||0)),0);
+  const banco = saldoBanco(m);
+  // Igual à linha SALDO da planilha: o saldo bancário já inclui o que foi recebido e pago,
+  // então só entram os recebimentos pendentes e as despesas pendentes.
+  const aInvestir = investimentos - investFeitos;
+  return {cm, receitas, recebido, fixas, fixasPagas, fatura, cartoes, cartoesPagos, dinheiro, porCat, despesas,
+          investimentos, investFeitos, aInvestir,
+          faltaPagar, aReceber, sobraTetos, saldo: receitas - despesas,
+          banco, saldoFinal: banco + aReceber - faltaPagar - aInvestir - sobraTetos};
+}
+
+/* ---------- PAINEL ---------- */
+function statusVenc(dia, pago){
+  if (pago) return '<span class="st pago">Pago</span>';
+  if (!dia) return '<span class="st prox">Sem dia</span>';
+  const d = difMeses(mesHoje, mes);
+  if (d > 0) return `<span class="st prox">Dia ${dia}</span>`;
+  if (d < 0 || dia < hoje.getDate()) return `<span class="st venc">Vencida (dia ${dia})</span>`;
+  if (dia === hoje.getDate()) return '<span class="st hoje">Vence hoje</span>';
+  return `<span class="st prox">Em ${dia - hoje.getDate()} dia(s)</span>`;
+}
+function renderPainel(){
+  const t = totais(mes);
+  $('kRec').textContent = brl(t.receitas);
+  $('kRecSub').textContent = `Recebido: ${brl(t.recebido)}`;
+  $('kDesp').textContent = brl(t.despesas);
+  $('kDespSub').textContent = `Fixas ${brl(t.fixas)} · Cartões ${brl(t.cartoes)}` + (t.dinheiro?` · Dinheiro ${brl(t.dinheiro)}`:'');
+  $('kSaldo').textContent = brl(t.saldo); $('kSaldo').className = 'val ' + (t.saldo<0?'neg':'pos');
+  $('kSaldoSub').textContent = t.receitas ? `Despesas = ${pct(t.despesas/t.receitas)} da renda` : 'Informe os recebimentos do mês';
+  $('kBanco').textContent = brl(t.banco); $('kBanco').className = 'val ' + (t.banco<0?'neg':'');
+  $('kFinal').textContent = brl(t.saldoFinal); $('kFinal').className = 'val ' + (t.saldoFinal<0?'neg':'pos');
+  $('kFinalSub').textContent = `Banco ${brl(t.banco)} + a receber ${brl(t.aReceber)} − a pagar ${brl(t.faltaPagar)}` +
+    (t.aInvestir ? ` − a investir ${brl(t.aInvestir)}` : '') + ` − sobra dos tetos ${brl(t.sobraTetos)}`;
+  $('kInv').textContent = brl(t.investimentos);
+  $('kInvSub').textContent = t.investimentos ? `Feito: ${brl(t.investFeitos)} · ${pct(t.investimentos/t.receitas)} da renda` : 'Nenhum investimento neste mês';
+  $('kFalta').textContent = brl(t.faltaPagar); $('kFalta').className = 'val ' + (t.faltaPagar>0?'alerta':'pos');
+  $('kFaltaSub').textContent = `Já pago: ${brl(t.fixasPagas + t.cartoesPagos)}`;
+
+  // tetos
+  const comTeto = db.categorias.filter(c=>tetoDe(c,mes)>0);
+  let tT=0,tG=0;
+  $('painelTetos').innerHTML = comTeto.map(c=>{
+    const teto=tetoDe(c,mes), gasto=t.porCat[c.id]||0, rest=teto-gasto, p=gasto/teto*100; tT+=teto; tG+=gasto;
+    const cor = p>100?'var(--bad)':p>=80?'var(--warn)':'var(--var)';
+    return `<div class="card cat">
+      <div class="top"><span class="nome">${esc(c.nome)}</span><span class="mini">Teto ${brl(teto)}</span></div>
+      <div class="bar"><div style="width:${Math.min(p,100)}%;background:${cor}"></div></div>
+      <div class="nums"><span>Já gasto<b>${brl(gasto)}</b></span>
+        <span class="r">${rest<0?'Estourou':'Saldo restante'}<b class="${rest<0?'neg':p>=80?'alerta':'pos'}">${brl(Math.abs(rest))}</b></span></div>
+      <div class="mini" style="margin-top:6px;display:flex;justify-content:space-between;gap:8px">${p.toFixed(0)}% do teto usado
+        ${rest>0?`<label title="Marque quando não for mais gastar nesta categoria no mês: a sobra deixa de ser reservada no saldo final (igual ao P na planilha)">
+          <input type="checkbox" style="width:14px;height:14px;vertical-align:middle" ${tetoFechado(mes,c.id)?'checked':''} data-fechar-teto="${c.id}"> sobra encerrada</label>`:''}</div></div>`;
+  }).join('') || '<p class="vazio">Nenhuma categoria com teto. Defina tetos em Configurações.</p>';
+  $('tetoResumo').textContent = comTeto.length ? `— gasto ${brl(tG)} de ${brl(tT)} · restante ${brl(tT-tG)}` : '';
+  const semTeto = db.categorias.filter(c=>!(tetoDe(c,mes)>0));
+  $('painelSemTeto').innerHTML = `<h3>Outras categorias (sem teto)</h3><div class="nums" style="flex-wrap:wrap;gap:18px;justify-content:flex-start">` +
+    semTeto.map(c=>`<span>${esc(c.nome)}<b>${brl(t.porCat[c.id]||0)}</b></span>`).join('') + '</div>';
+
+  // contas a pagar
+  const itens = [
+    ...db.contas.map(c=>({tipo:'conta',id:c.id,nome:(c.invest?'📈 ':'')+c.nome,venc:c.venc,valor:contaMes(c,mes).valor,pago:contaMes(c,mes).pago})),
+    ...db.cartoes.filter(k=>k.id!=='dinheiro').map(k=>({tipo:'fatura',id:k.id,nome:'Fatura '+k.nome,venc:k.venc,valor:t.fatura[k.id]||0,pago:faturaPaga(k.id,mes)}))
+  ].filter(i=>i.valor>0).sort((a,b)=>(a.pago-b.pago)||((a.venc||99)-(b.venc||99)));
+  $('tbAPagar').innerHTML = itens.map(i=>`<tr class="${i.pago?'zero':''}">
+      <td><input type="checkbox" ${i.pago?'checked':''} data-pago-${i.tipo}="${i.id}" title="Marcar como pago"></td>
+      <td>${esc(i.nome)}</td><td>${statusVenc(i.venc,i.pago)}</td><td class="num">${brl(i.valor)}</td></tr>`).join('')
+    || '<tr><td class="vazio">Nenhuma conta com valor neste mês.</td></tr>';
+  const pend = itens.filter(i=>!i.pago);
+  $('aPagarResumo').textContent = pend.length ? `— ${pend.length} pendente(s)` : '— tudo pago ✔';
+
+  // para onde vai
+  const linhas = [
+    ['Despesas fixas', t.fixas],
+    ...db.cartoes.filter(k=>k.id!=='dinheiro').map(k=>[k.nome, t.fatura[k.id]||0]),
+    ['Dinheiro / débito / pix', t.dinheiro],
+  ];
+  const cats = Object.entries(t.porCat).sort((a,b)=>b[1]-a[1]);
+  $('tbOnde').innerHTML = linhas.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="num">${brl(v)}</td><td class="num mini">${pct(v/t.receitas)}</td></tr>`).join('') +
+    `<tr class="tot"><td>Total de despesas</td><td class="num">${brl(t.despesas)}</td><td class="num mini">${pct(t.despesas/t.receitas)}</td></tr>` +
+    `<tr><td>📈 Investimentos <span class="mini">(fora das despesas)</span></td><td class="num">${brl(t.investimentos)}</td><td class="num mini">${pct(t.investimentos/t.receitas)}</td></tr>` +
+    `<tr><td colspan="3" class="mini" style="padding-top:14px">Compras por categoria (cartões + dinheiro)</td></tr>` +
+    cats.map(([id,v])=>`<tr><td>${esc(nomeCat(id))}</td><td class="num">${brl(v)}</td><td class="num mini">${pct(v/t.receitas)}</td></tr>`).join('');
+}
+
+/* ---------- CONTAS DO MÊS ---------- */
+function renderContas(){
+  const t = totais(mes), zer = $('mostrarZeradas').checked;
+  const contas = db.contas.filter(c=>!c.invest && (zer || contaMes(c,mes).valor>0)).sort((a,b)=>(a.venc||99)-(b.venc||99));
+  const invs = db.contas.filter(c=>c.invest && (zer || contaMes(c,mes).valor>0));
+  $('tbInvest').innerHTML = invs.map(c=>{ const x=contaMes(c,mes); return `<tr class="${x.valor?'':'zero'}">
+      <td>${esc(c.nome)}</td><td class="num">${c.venc||'—'}</td>
+      <td class="num"><input class="v" type="number" step="0.01" min="0" value="${r2(x.valor)}" data-valor-conta="${c.id}"></td>
+      <td class="num mini">${pct(x.valor/t.receitas)}</td>
+      <td><input type="checkbox" ${x.pago?'checked':''} data-pago-conta="${c.id}"></td></tr>`; }).join('')
+    + (invs.length ? '' : '<tr><td colspan="5" class="vazio">Nenhum investimento neste mês.</td></tr>')
+    + `<tr class="tot"><td colspan="2">Total investido</td><td class="num">${brl(t.investimentos)}</td><td class="num mini">${pct(t.investimentos/t.receitas)}</td><td></td></tr>`;
+  $('tbContas').innerHTML = contas.map(c=>{ const x=contaMes(c,mes); return `<tr class="${x.valor?'':'zero'}">
+      <td>${esc(c.nome)}</td><td class="num">${c.venc||'—'}</td>
+      <td class="num"><input class="v" type="number" step="0.01" min="0" value="${r2(x.valor)}" data-valor-conta="${c.id}"></td>
+      <td class="num mini">${pct(x.valor/t.receitas)}</td>
+      <td><input type="checkbox" ${x.pago?'checked':''} data-pago-conta="${c.id}"></td></tr>`; }).join('')
+    + `<tr class="tot"><td colspan="2">Total fixas</td><td class="num">${brl(t.fixas)}</td><td class="num mini">${pct(t.fixas/t.receitas)}</td><td></td></tr>`;
+  if (!contas.length) $('tbContas').insertAdjacentHTML('afterbegin','<tr><td colspan="5" class="vazio">Nenhuma conta com valor. Marque "Mostrar contas zeradas" para preencher.</td></tr>');
+  $('tbFaturas').innerHTML = db.cartoes.filter(k=>k.id!=='dinheiro').map(k=>`<tr>
+      <td>${esc(k.nome)}</td><td class="num">${k.venc||'—'}</td><td class="num">${brl(t.fatura[k.id]||0)}</td>
+      <td class="num mini">${pct((t.fatura[k.id]||0)/t.receitas)}</td>
+      <td><input type="checkbox" ${faturaPaga(k.id,mes)?'checked':''} data-pago-fatura="${k.id}"></td></tr>`).join('');
+  const recs = db.receitas.filter(r=>zer || receitaMes(r,mes).valor>0);
+  { const sel = $('nUnRec'), v = sel.value;
+    sel.innerHTML = '<option value="">Escolha o recebimento...</option>' + db.receitas.filter(r=>!r.unica || r.mes===mes).map(r=>`<option value="${r.id}">${esc(r.nome)}</option>`).join('');
+    if ([...sel.options].some(o=>o.value===v)) sel.value = v; }
+  $('tbReceitas').innerHTML = recs.filter(r=>!r.unica || r.mes===mes).map(r=>{ const x=receitaMes(r,mes); return `<tr class="${x.valor?'':'zero'}">
+      <td>${esc(r.nome)}${r.unica?` <span class="st prox" title="Recebimento só deste mês: não se repete">1×</span> <button class="icon" data-del="receitas|${r.id}" title="Excluir">✕</button>`
+        : x.avulsa ? ` <span class="st prox" title="Valor só deste mês">1×</span> <button class="icon" data-limpar-rec="${r.id}" title="Tirar deste mês">✕</button>` : ''}</td>
+      <td class="num"><input class="v" type="number" step="0.01" min="0" value="${r2(x.valor)}" data-valor-rec="${r.id}"></td>
+      <td><input type="checkbox" ${x.recebido?'checked':''} data-receb="${r.id}"></td></tr>`; }).join('')
+    + `<tr class="tot"><td>Total recebimentos</td><td class="num">${brl(t.receitas)}</td><td></td></tr>`
+    + `<tr><td>🏦 <b>Saldo bancário</b><div class="mini">Dinheiro na conta, fora dos recebimentos</div></td>
+        <td class="num"><input class="v" type="number" step="0.01" value="${t.banco}" data-banco="1"></td><td></td></tr>`
+    + `<tr><td>+ Recebimentos ainda não recebidos</td><td class="num">${brl(t.aReceber)}</td><td></td></tr>`
+    + `<tr><td>− Contas e faturas ainda não pagas</td><td class="num">${brl(t.faltaPagar)}</td><td></td></tr>`
+    + (t.aInvestir ? `<tr><td>− Investimentos ainda não feitos<div class="mini">Dinheiro que ainda vai sair da conta para investir</div></td><td class="num">${brl(t.aInvestir)}</td><td></td></tr>` : '')
+    + `<tr><td>− Sobra dos tetos (mercado, combustível, lazer)<div class="mini">O que ainda pode ser gasto até o teto</div></td><td class="num">${brl(t.sobraTetos)}</td><td></td></tr>`
+    + `<tr class="tot"><td>Saldo final previsto</td><td class="num ${t.saldoFinal<0?'neg':'pos'}">${brl(t.saldoFinal)}</td><td></td></tr>`;
+}
+
+/* ---------- CARTÕES ---------- */
+function opcoes(){
+  const cats = db.categorias.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+  const cart = db.cartoes.map(k=>`<option value="${k.id}">${esc(k.nome)}</option>`).join('');
+  const keep = (el,html,pre='') => { const v=el.value; el.innerHTML=pre+html; if ([...el.options].some(o=>o.value===v)) el.value=v; };
+  keep($('cCat'),cats); keep($('cCartao'),cart);
+  keep($('fCat'),cats,'<option value="">Todas as categorias</option>');
+  keep($('fCartao'),cart,'<option value="">Todos os cartões</option>');
+}
+function renderCompras(){
+  $('cInfo').textContent = `Lançando na fatura de ${nomeMes(mes)}. Compras parceladas aparecem automaticamente nos meses seguintes.`;
+  const fC=$('fCartao').value, fK=$('fCat').value, fB=$('fBusca').value.trim().toLowerCase();
+  const lista = comprasDoMes(mes).filter(c=>(!fC||c.cartao===fC)&&(!fK||c.cat===fK)&&(!fB||c.desc.toLowerCase().includes(fB)));
+  const catOpts = id => db.categorias.map(c=>`<option value="${c.id}" ${c.id===id?'selected':''}>${esc(c.nome)}</option>`).join('');
+  const grupos = db.cartoes.map(k=>({k, itens: lista.filter(c=>c.cartao===k.id)})).filter(g=>g.itens.length);
+  const orfas = lista.filter(c=>!db.cartoes.some(k=>k.id===c.cartao));
+  if (orfas.length) grupos.push({k:{id:'?',nome:'(cartão excluído)'}, itens:orfas});
+  $('listaCompras').innerHTML = grupos.map(({k,itens})=>{
+    const tot = itens.reduce((s,c)=>s+c.valor,0);
+    return `<div class="card" style="margin-bottom:14px"><h3><span class="tag ${k.id==='dinheiro'?'var':'cart'}">${esc(k.nome)}</span> <span class="mini">${itens.length} lançamento(s) · total ${brl(tot)}</span></h3>
+      <table><thead><tr><th>Descrição</th><th>Parcela</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>` +
+      itens.map(c=>`<tr><td>${esc(c.desc)}</td><td class="mini">${c.pTot>1?`${c.parcela}/${c.pTot}`:(/\d+\s*\/\s*\d+/.test(c.desc)?'':'à vista')}</td>
+        <td><select data-cat-compra="${c.id}">${catOpts(c.cat)}</select></td>
+        <td class="num">${brl(c.valor)}</td><td style="white-space:nowrap">${c.foto?`<button class="icon" title="Ver foto do recibo" data-ver-foto="${c.id}">📷</button>`:''}<button class="icon" title="Excluir" data-del-compra="${c.id}">✕</button></td></tr>`).join('') +
+      `</tbody></table></div>`;
+  }).join('') || '<div class="card vazio">Nenhuma compra lançada neste mês.</div>';
+}
+
+/* ---------- ANO ---------- */
+function renderAno(){
+  const ano = mes.slice(0,4), ms = Array.from({length:12},(_,i)=>`${ano}-${String(i+1).padStart(2,'0')}`);
+  const T = ms.map(totais);
+  const linha = (nome, f, cls='') => { const vs = T.map(f), tot = vs.reduce((a,b)=>a+b,0);
+    return `<tr class="${cls}"><td>${nome}</td>${vs.map(v=>`<td class="num ${cls.includes('saldo')?(v<0?'neg':'pos'):''}">${v?brl(v):'—'}</td>`).join('')}<td class="num"><b>${brl(tot)}</b></td></tr>`; };
+  let h = `<thead><tr><th>${ano}</th>${ms.map(m=>`<th class="num m ${m===mes?'atual':''}" data-ir="${m}">${nomeMes(m,true)}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>`;
+  h += linha('💵 Recebimentos', t=>t.receitas);
+  h += linha('Despesas fixas', t=>t.fixas);
+  for (const k of db.cartoes) h += linha(esc(k.nome), t=>t.fatura[k.id]||0);
+  h += linha('Total de despesas', t=>t.despesas, 'tot');
+  h += linha('Receita × despesas', t=>t.saldo, 'tot saldo');
+  h += linha('📈 Investimentos', t=>t.investimentos);
+  h += linha('🏦 Saldo bancário', t=>t.banco);
+  h += linha('Saldo final previsto', t=>t.saldoFinal, 'tot saldo');
+  h += `<tr><td colspan="14" class="mini" style="padding-top:16px">Compras por categoria</td></tr>`;
+  for (const c of db.categorias) { const tt = tetoDe(c, mes); h += linha(esc(c.nome)+(tt>0?` <span class="mini">(teto ${brl(tt)})</span>`:''), t=>t.porCat[c.id]||0); }
+  $('tbAno').innerHTML = h + '</tbody>';
+}
+
+/* ---------- CONFIG ---------- */
+function renderConfig(){
+  $('cfgContas').innerHTML = db.contas.map(c=>`<tr>
+    <td><input value="${esc(c.nome)}" data-cfg="contas|${c.id}|nome" style="width:100%"></td>
+    <td class="num"><input type="number" min="0" max="31" value="${c.venc||''}" data-cfg="contas|${c.id}|venc" style="width:60px"></td>
+    <td class="num"><input class="v" type="number" step="0.01" min="0" value="${c.valor||0}" data-cfg="contas|${c.id}|valor"></td>
+    <td style="text-align:center"><input type="checkbox" ${c.invest?'checked':''} data-invest="${c.id}" title="Investimento (não conta como despesa)"></td>
+    <td><button class="icon" data-del="contas|${c.id}" title="Excluir">✕</button></td></tr>`).join('');
+  $('cfgCats').innerHTML = db.categorias.map(c=>`<tr>
+    <td><input value="${esc(c.nome)}" data-cfg="categorias|${c.id}|nome" style="width:100%"></td>
+    <td class="num"><input class="v" type="number" step="0.01" min="0" value="${r2(tetoDe(c,mes))}" data-cfg="categorias|${c.id}|teto"></td>
+    <td><button class="icon" data-del="categorias|${c.id}" title="Excluir">✕</button></td></tr>`).join('');
+  $('cfgRec').innerHTML = db.receitas.map(r=>`<tr>
+    <td><input value="${esc(r.nome)}" data-cfg="receitas|${r.id}|nome" style="width:100%"></td>
+    <td class="num"><input class="v" type="number" step="0.01" min="0" value="${r.valor||0}" data-cfg="receitas|${r.id}|valor"></td>
+    <td><select data-rec-tipo="${r.id}" title="Recorrente: todo mês. Só em um mês: não se repete">
+      <option value="" ${r.unica?'':'selected'}>Todo mês</option>
+      <option value="${r.unica?r.mes:mes}" ${r.unica?'selected':''}>Só em ${nomeMes(r.unica?r.mes:mes, true)}/${(r.unica?r.mes:mes).slice(2,4)}</option></select></td>
+    <td><button class="icon" data-del="receitas|${r.id}" title="Excluir">✕</button></td></tr>`).join('');
+  $('cfgCartoes').innerHTML = db.cartoes.map(k=>`<tr>
+    <td><input value="${esc(k.nome)}" data-cfg="cartoes|${k.id}|nome" style="width:100%"></td>
+    <td class="num">${k.id==='dinheiro'?'—':`<input type="number" min="1" max="31" value="${k.venc||''}" data-cfg="cartoes|${k.id}|venc" style="width:60px" title="Dia do vencimento">`}</td>
+    <td class="num">${k.id==='dinheiro'?'—':`<input type="number" min="1" max="31" value="${k.melhorDia||''}" data-cfg="cartoes|${k.id}|melhorDia" style="width:60px" placeholder="—" title="Melhor dia de compra">`}</td>
+    <td>${k.id==='dinheiro'?'':`<button class="icon" data-del="cartoes|${k.id}" title="Excluir">✕</button>`}</td></tr>`).join('');
+  $('origemDados').textContent = `Dados salvos neste navegador. Última importação: ${db.origem}.`;
+  if (!$('anoPlanilha').value) $('anoPlanilha').value = mes.slice(0,4);
+}
+
+function render(){ $('mesLabel').textContent = nomeMes(mes); opcoes(); renderPainel(); renderContas(); renderCompras(); renderAno(); renderConfig(); renderImportar(); }
+
+/* ---------- IMPORTAR EXTRATOS (OFX / CSV / Excel) ---------- */
+const imp = {tipo:'cartao', nome:'', linhas:null, cab:-1, map:null, trans:[], inverter:false, saldo:null, saldoData:null};
+const semAcento = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const ePagamento = d => /PAGAMENTO|PAGTO|PAG\.? ?FAT|CREDITO DE PAG|PGTO/i.test(semAcento(d));
+
+function decodificar(buf){
+  let t = new TextDecoder('utf-8').decode(buf);
+  if (t.includes('�')) t = new TextDecoder('windows-1252').decode(buf);
+  return t;
+}
+// "1.234,56", "-1.234,56", "1234.56", "R$ 10,00", "(10,00)", "10,00 D"
+function numBR(x){
+  if (x == null) return NaN;
+  let s = String(x).trim(); if (!s) return NaN;
+  let neg = false;
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1,-1); }
+  if (/\d\s*D$/i.test(s)) { neg = true; s = s.replace(/\s*D$/i,''); } else s = s.replace(/(\d)\s*C$/i,'$1');
+  s = s.replace(/R\$|\s| /g,'');
+  if (s.endsWith('-')) { neg = true; s = s.slice(0,-1); }
+  if (s.startsWith('-')) { neg = true; s = s.slice(1); } else if (s.startsWith('+')) s = s.slice(1);
+  const lc = s.lastIndexOf(','), lp = s.lastIndexOf('.');
+  if (lc > lp) s = s.replace(/\./g,'').replace(',', '.');
+  else if (lc >= 0) s = s.replace(/,/g,'');
+  else if ((s.match(/\./g)||[]).length > 1 || /^\d{1,3}\.\d{3}$/.test(s)) s = s.replace(/\./g,'');   // "3.000" = três mil
+  if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
+  const v = parseFloat(s);
+  return neg ? -v : v;
+}
+// datas: 20261205 (OFX), 2026-12-05, 05/12/2026, 05/12/26, 05/12, número de série do Excel
+function dataISO(x){
+  const s = String(x ?? '').trim(); if (!s) return null;
+  let m;
+  if (/^\d{5}(\.\d+)?$/.test(s)) { const n = Math.floor(+s); if (n > 20000 && n < 80000) return new Date(Date.UTC(1899,11,30) + n*864e5).toISOString().slice(0,10); }
+  if ((m = s.match(/^(\d{4})(\d{2})(\d{2})/))) return `${m[1]}-${m[2]}-${m[3]}`;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/))) { const a = m[3].length===2 ? '20'+m[3] : m[3]; return `${a}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
+  if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})$/))) return `${mes.slice(0,4)}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  return null;
+}
+const dataBR = iso => iso ? iso.split('-').reverse().join('/') : '';
+
+// "LOJA X PARC 03/10", "LOJA 3/10", "LOJA 3 DE 10"
+function detectarParcela(desc){
+  const ms = [...String(desc).matchAll(/(?:PARC(?:ELA)?\.?\s*)?(\d{1,2})\s*(?:\/|DE)\s*(\d{1,2})(?!\d)/gi)].reverse();
+  for (const m of ms){ const n=+m[1], N=+m[2];
+    if (n>=1 && N>=2 && n<=N && N<=72) return {n, N, limpo:(desc.slice(0,m.index)+' '+desc.slice(m.index+m[0].length)).replace(/\s+/g,' ').replace(/[\s\-–]+$/,'').trim() || desc}; }
+  return null;
+}
+
+function lerOFX(txt){
+  const tag = (b,n) => { const m = b.match(new RegExp('<'+n+'>([^<\\r\\n]*)','i')); return m ? m[1].replace(/&amp;/g,'&').trim() : ''; };
+  const trans = [];
+  const re = /<STMTTRN>([\s\S]*?)(?=<\/STMTTRN>|<STMTTRN>|<\/BANKTRANLIST>)/gi; let m;
+  while ((m = re.exec(txt))) {
+    const b = m[1], v = numBR(tag(b,'TRNAMT')); if (isNaN(v)) continue;
+    const nome = tag(b,'NAME'), memo = tag(b,'MEMO');
+    let desc = nome && memo && !nome.includes(memo) && !memo.includes(nome) ? `${nome} ${memo}` : (memo.length > nome.length ? memo : nome);
+    trans.push({data:dataISO(tag(b,'DTPOSTED')), desc:(desc||'(sem descrição)').replace(/\s+/g,' ').trim(), v, ref:tag(b,'FITID')});
+  }
+  const lb = txt.match(/<LEDGERBAL>([\s\S]*?)(?:<\/LEDGERBAL>|<AVAILBAL>|<\/STMTRS>|<\/CCSTMTRS>|$)/i);
+  const saldo = lb ? numBR(tag(lb[1],'BALAMT')) : NaN;
+  return {trans, saldo: isNaN(saldo) ? null : saldo, saldoData: lb ? dataISO(tag(lb[1],'DTASOF')) : null};
+}
+
+function lerCSV(txt){
+  const ls = txt.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());
+  const am = ls.slice(0,30).join('\n'), cont = d => am.split(d).length - 1;
+  const sep = [';','\t',',','|'].sort((a,b)=>cont(b)-cont(a))[0];
+  return ls.map(l => { const r=[]; let cur='', q=false;
+    for (let i=0;i<l.length;i++){ const ch=l[i];
+      if (q) { if (ch==='"') { if (l[i+1]==='"') { cur+='"'; i++; } else q=false; } else cur+=ch; }
+      else if (ch==='"') q=true; else if (ch===sep) { r.push(cur.trim()); cur=''; } else cur+=ch; }
+    r.push(cur.trim()); return r; });
+}
+function celParaLinhas(cel){
+  const rows = [];
+  for (const [ref,v] of Object.entries(cel)) { const m = ref.match(/^([A-Z]+)(\d+)$/); if (!m) continue;
+    let c = 0; for (const ch of m[1]) c = c*26 + ch.charCodeAt(0) - 64; (rows[+m[2]-1] ||= [])[c-1] = v; }
+  return rows.filter(Boolean).map(r => Array.from(r, x => x == null ? '' : String(x).trim()));
+}
+
+// encontra a linha de cabeçalho e as colunas de data, descrição, valor, crédito e saldo
+function mapearColunas(rows){
+  const norm = s => semAcento(s).toUpperCase();
+  let cab = -1;
+  for (let i=0; i<Math.min(rows.length,40); i++) { const r = rows[i].map(norm);
+    if (r.some(s=>/^DATA|DATE|^DT\b/.test(s)) && r.some(s=>/VALOR|VALUE|AMOUNT|QUANTIA|DEBITO|CREDITO|MONTANTE/.test(s))) { cab = i; break; } }
+  const n = Math.max(...rows.slice(0,60).map(r=>r.length));
+  const map = {data:-1, desc:-1, valor:-1, valor2:-1, saldo:-1};
+  if (cab >= 0) {
+    const h = rows[cab].map(norm), achar = (re, ex=[]) => h.findIndex((s,i)=>re.test(s) && !ex.includes(i));
+    map.data = achar(/^DATA|DATE|^DT\b/);
+    map.saldo = achar(/SALDO|BALANCE/);
+    const deb = achar(/DEBITO|SAIDA/), cred = achar(/CREDITO|ENTRADA/);
+    map.valor = achar(/VALOR|VALUE|AMOUNT|QUANTIA|MONTANTE/, [map.saldo]);
+    if (map.valor < 0 && deb >= 0) { map.valor = deb; map.valor2 = cred; }
+    map.desc = achar(/DESCRI|HISTORICO|LANCAMENTO|ESTABELEC|DETALHE|TITULO|MEMO|NOME|TRANSAC/, [map.data, map.valor, map.saldo]);
+  }
+  // sem cabeçalho (ou coluna não achada): decide pelo conteúdo
+  const corpo = rows.slice(cab+1, cab+60), conta = f => Array.from({length:n}, (_,i)=>corpo.filter(r=>f(r[i])).length);
+  if (map.data < 0) { const c = conta(dataISO); map.data = c.indexOf(Math.max(...c)); }
+  if (map.valor < 0) { const c = conta(x=>!isNaN(numBR(x)) && !dataISO(x)); c[map.data] = -1; map.valor = c.indexOf(Math.max(...c)); }
+  if (map.desc < 0) { const c = Array.from({length:n}, (_,i)=>corpo.reduce((s,r)=>s+(isNaN(numBR(r[i])) && !dataISO(r[i]) ? String(r[i]||'').length : 0),0)); map.desc = c.indexOf(Math.max(...c)); }
+  return {cab, map, n};
+}
+function transDasLinhas(){
+  const {linhas, cab, map} = imp, out = []; let saldo = null, saldoData = null;
+  linhas.slice(cab+1).forEach((r,i) => {
+    const data = dataISO(r[map.data]); if (!data) return;
+    const s = map.saldo >= 0 ? numBR(r[map.saldo]) : NaN;
+    if (!isNaN(s) && (!saldoData || data >= saldoData)) { saldo = s; saldoData = data; }
+    let v;
+    if (map.valor2 >= 0) { const d = numBR(r[map.valor]), c = numBR(r[map.valor2]); if (isNaN(d) && isNaN(c)) return; v = (isNaN(c)?0:Math.abs(c)) - (isNaN(d)?0:Math.abs(d)); }
+    else v = numBR(r[map.valor]);
+    if (isNaN(v) || v === 0) return;
+    const desc = String(r[map.desc] ?? '').replace(/\s+/g,' ').trim() || '(sem descrição)';
+    if (/^SALDO\b/i.test(semAcento(desc))) return;   // linhas "SALDO ANTERIOR", "SALDO DO DIA"
+    out.push({data, desc, v, ref:`${data}|${desc}|${v}|${i}`});
+  });
+  return {trans: out, saldo, saldoData};
+}
+
+// prepara a prévia: sinal, seleção padrão, categoria e parcela
+function prepararTrans(lista){
+  if (imp.tipo === 'cartao') { const pos = lista.filter(t=>t.v>0).length, neg = lista.filter(t=>t.v<0).length; imp.inverter = pos > neg; }
+  else imp.inverter = false;
+  $('exInverter').checked = imp.inverter;
+  imp.trans = lista.map(t => { const p = imp.tipo==='cartao' ? detectarParcela(t.desc) : null;
+    return {...t, desc: p ? p.limpo : t.desc, parc: p ? `${p.n}/${p.N}` : '', cat: sugerirCategoria(t.desc)}; });
+  selecaoPadrao();
+}
+const despesaDe = t => imp.inverter ? t.v : -t.v;   // positivo = gasto / saída
+function selecaoPadrao(){
+  for (const t of imp.trans) { const d = despesaDe(t);
+    t.sel = imp.tipo === 'cartao' ? (d > 0 && !ePagamento(t.desc)) : false; }
+}
+
+function renderImportar(){
+  const cart = db.cartoes.filter(k=>k.id!=='dinheiro'), sel = $('exCartao').value;
+  $('exCartao').innerHTML = cart.map(k=>`<option value="${k.id}">${esc(k.nome)}</option>`).join('');
+  if (cart.some(k=>k.id===sel)) $('exCartao').value = sel;
+  const ehCartao = imp.tipo === 'cartao';
+  $('exCartaoBox').classList.toggle('hidden', !ehCartao);
+  $('exSubstBox').classList.toggle('hidden', !ehCartao);
+  $('exDestino').innerHTML = ehCartao
+    ? `As compras vão para a <b>fatura de ${nomeMes(mes)}</b> do cartão escolhido. Para outro mês, use as setas ‹ › no topo antes de importar.`
+    : `O saldo vai para o campo <b>Saldo bancário de ${nomeMes(mes)}</b>. Para outro mês, use as setas ‹ › no topo. Os gastos do extrato só entram se você marcar (como Dinheiro / Débito / Pix).`;
+  renderPrevia();
+}
+function renderPrevia(){
+  const tem = imp.trans.length > 0 || imp.saldo != null;
+  $('exPrevia').classList.toggle('hidden', !tem);
+  $('exMapa').classList.toggle('hidden', !imp.linhas);
+  if (!tem) return;
+  const ehCartao = imp.tipo === 'cartao';
+  $('exTitulo').textContent = `${imp.nome} — ${imp.trans.length} lançamento(s)`;
+  const catOpts = id => db.categorias.map(c=>`<option value="${c.id}" ${c.id===id?'selected':''}>${esc(c.nome)}</option>`).join('');
+  $('exLinhas').innerHTML = imp.trans.map((t,i) => { const d = despesaDe(t), saida = d > 0;
+    const podeMarcar = ehCartao || saida;
+    return `<tr class="${t.sel?'':'zero'}">
+      <td><input type="checkbox" data-ex-sel="${i}" ${t.sel?'checked':''} ${podeMarcar?'':'disabled title="Entrada de dinheiro: não é gasto"'}></td>
+      <td class="mini">${dataBR(t.data)}</td><td>${esc(t.desc)}${ePagamento(t.desc)?' <span class="st prox">pagamento</span>':''}</td>
+      <td>${ehCartao?`<input value="${esc(t.parc)}" data-ex-parc="${i}" placeholder="—" style="width:58px" title="Parcela atual/total, ex.: 3/10">`:''}</td>
+      <td>${podeMarcar?`<select data-ex-cat="${i}">${catOpts(t.cat)}</select>`:''}</td>
+      <td class="num ${saida?'':'pos'}">${saida?'':'+ '}${brl(Math.abs(d))}</td></tr>`; }).join('')
+    || '<tr><td colspan="6" class="vazio">Nenhum lançamento no arquivo.</td></tr>';
+  const sels = imp.trans.filter(t=>t.sel), tot = sels.reduce((s,t)=>s+despesaDe(t),0);
+  $('exResumo').textContent = `${sels.length} selecionado(s) · ${brl(tot)}`;
+  const box = $('exSaldoBox');
+  box.classList.toggle('hidden', ehCartao);
+  if (!ehCartao) box.innerHTML = `<label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <input type="checkbox" id="exUsarSaldo" ${imp.usarSaldo!==false?'checked':''}> 🏦 Colocar no <b>Saldo bancário de ${nomeMes(mes)}</b>:
+      <input type="number" step="0.01" id="exSaldo" class="v" value="${imp.saldo!=null?r2(imp.saldo):''}" placeholder="digite">
+      <span class="mini">${imp.saldo!=null ? `saldo do arquivo${imp.saldoData?' em '+dataBR(imp.saldoData):''}` : 'o arquivo não trouxe saldo: digite o valor'}</span></label>`;
+  $('exAplicar').textContent = ehCartao ? `Importar ${sels.length} compra(s) na fatura de ${nomeMes(mes)}` : 'Aplicar';
+}
+function preencherMapa(){
+  const cab = imp.cab >= 0 ? imp.linhas[imp.cab] : [], n = imp.nCols;
+  const opts = (sel, opcional) => (opcional?'<option value="-1">(nenhuma)</option>':'') +
+    Array.from({length:n},(_,i)=>`<option value="${i}" ${i===sel?'selected':''}>${esc(cab[i] || 'Coluna '+(i+1))}</option>`).join('');
+  $('mapData').innerHTML = opts(imp.map.data); $('mapDesc').innerHTML = opts(imp.map.desc); $('mapValor').innerHTML = opts(imp.map.valor);
+  $('mapValor2').innerHTML = opts(imp.map.valor2, true); $('mapSaldo').innerHTML = opts(imp.map.saldo, true);
+}
+function limparImportacao(){ Object.assign(imp, {nome:'', linhas:null, cab:-1, map:null, trans:[], saldo:null, saldoData:null, usarSaldo:true}); renderImportar(); }
+
+$('exTipo').onchange = e => { imp.tipo = e.target.value; if (imp.trans.length) prepararTrans(imp.trans.map(t=>({...t, desc: t.parc ? `${t.desc} ${t.parc}` : t.desc}))); renderImportar(); };
+$('exArquivo').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const st = $('exStatus'); limparImportacao(); imp.nome = f.name;
+  try {
+    const ext = f.name.toLowerCase().split('.').pop(), buf = await f.arrayBuffer();
+    if (ext === 'pdf') throw new Error('PDF não dá para ler com segurança. No internet banking, baixe a fatura/extrato em OFX (ou CSV/Excel).');
+    let r;
+    if (ext === 'xlsx') imp.linhas = celParaLinhas(await lerXlsx(buf, null));
+    else { const txt = decodificar(buf);
+      if (/<OFX>|OFXHEADER|<STMTTRN>/i.test(txt)) r = lerOFX(txt);
+      else imp.linhas = lerCSV(txt); }
+    if (imp.linhas) {
+      if (!imp.linhas.length) throw new Error('O arquivo está vazio.');
+      const m = mapearColunas(imp.linhas); Object.assign(imp, {cab:m.cab, map:m.map, nCols:m.n});
+      preencherMapa(); r = transDasLinhas();
+    }
+    imp.saldo = r.saldo; imp.saldoData = r.saldoData;
+    prepararTrans(r.trans);
+    st.innerHTML = r.trans.length || r.saldo != null ? `Arquivo lido: ${r.trans.length} lançamento(s). Confira abaixo e clique em importar.`
+      : `<span class="neg">Não encontrei lançamentos. ${imp.linhas?'Ajuste as colunas abaixo.':''}</span>`;
+    renderImportar();
+  } catch (err) { console.error(err); st.innerHTML = `<span class="neg">${esc(err.message || err)}</span>`; }
+};
+['mapData','mapDesc','mapValor','mapValor2','mapSaldo'].forEach(id => $(id).onchange = () => {
+  imp.map = {data:+$('mapData').value, desc:+$('mapDesc').value, valor:+$('mapValor').value, valor2:+$('mapValor2').value, saldo:+$('mapSaldo').value};
+  const r = transDasLinhas(); imp.saldo = r.saldo; imp.saldoData = r.saldoData; prepararTrans(r.trans); renderPrevia();
+});
+$('exInverter').onchange = e => { imp.inverter = e.target.checked; selecaoPadrao(); renderPrevia(); };
+$('exTodos').onchange = e => { imp.trans.forEach(t => { if (imp.tipo==='cartao' || despesaDe(t)>0) t.sel = e.target.checked; }); renderPrevia(); };
+$('exCancelar').onclick = () => { limparImportacao(); $('exStatus').textContent = ''; };
+$('exPrevia').addEventListener('change', e => {
+  const d = e.target.dataset;
+  if (d.exSel) imp.trans[+d.exSel].sel = e.target.checked;
+  else if (d.exCat) imp.trans[+d.exCat].cat = e.target.value;
+  else if (d.exParc) imp.trans[+d.exParc].parc = e.target.value.trim();
+  else if (e.target.id === 'exUsarSaldo') imp.usarSaldo = e.target.checked;
+  else if (e.target.id === 'exSaldo') { const v = parseFloat(e.target.value); imp.saldo = isNaN(v) ? null : v; }
+  else return;
+  renderPrevia();
+});
+$('exAplicar').onclick = () => {
+  const sels = imp.trans.filter(t=>t.sel), msgs = [];
+  const novaCompra = (t, cartao) => { const p = String(t.parc||'').match(/^(\d{1,2})\s*\/\s*(\d{1,2})$/);
+    const n = p ? +p[1] : 1, N = p ? +p[2] : 1;
+    return {id:uid('x'), mes, desc:t.desc, cat:t.cat, cartao, valor:r2(despesaDe(t)), pIni: N>=n ? n : 1, pTot: N>=n ? N : 1, ref:t.ref}; };
+  if (imp.tipo === 'cartao') {
+    const k = $('exCartao').value;
+    if (!sels.length) return alert('Nenhuma compra selecionada.');
+    if ($('exSubstituir').checked) {
+      const antes = comprasDoMes(mes).filter(c=>c.cartao===k).length;
+      if (antes && !confirm(`A fatura de ${nomeMes(mes)} do ${nomeCartao(k)} já tem ${antes} lançamento(s). Substituir pelos ${sels.length} do arquivo?`)) return;
+      db.compras = db.compras.filter(c => !(c.cartao===k && c.mes===mes));
+      // parcelas de compras antigas que cairiam neste mês: a fatura importada já as traz
+      for (const c of db.compras) if (c.cartao===k && c.mes<mes && difMeses(c.mes,mes) <= c.pTot-c.pIni && !(c.ate && c.ate<mes)) c.ate = desloca(mes,-1);
+    }
+    let novas = 0, rep = 0;
+    for (const t of sels) { if (t.ref && db.compras.some(c=>c.cartao===k && c.ref===t.ref && c.mes===mes)) { rep++; continue; } db.compras.push(novaCompra(t,k)); novas++; }
+    msgs.push(`${novas} compra(s) importada(s) na fatura de ${nomeMes(mes)} do ${nomeCartao(k)}` + (rep?` (${rep} já existiam)`:''));
+  } else {
+    if (imp.usarSaldo !== false && imp.saldo != null) { dadosMes(mes).saldoBanco = r2(imp.saldo); msgs.push(`Saldo bancário de ${nomeMes(mes)}: ${brl(imp.saldo)}`); }
+    let novas = 0;
+    for (const t of sels) { if (t.ref && db.compras.some(c=>c.cartao==='dinheiro' && c.ref===t.ref)) continue; db.compras.push({...novaCompra(t,'dinheiro'), pIni:1, pTot:1}); novas++; }
+    if (novas) msgs.push(`${novas} gasto(s) lançado(s) em Dinheiro / Débito / Pix`);
+    if (!msgs.length) return alert('Nada para aplicar: marque o saldo ou algum gasto.');
+  }
+  salvar(); limparImportacao(); render();
+  $('exStatus').innerHTML = `<span class="pos">✔ ${msgs.join(' · ')}.</span>`;
+};
+
+/* ---------- LANÇAMENTO RÁPIDO: foto do recibo, voz e texto ---------- */
+const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const NUM_EXTENSO = {um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,quinze:15,dezoito:18,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100};
+const lanc = {foto:null, ocrWorker:null, rec:null, ouvindo:false, mesManual:false, catManual:false};
+
+// mês da fatura pela data da compra.
+// Com "melhor dia de compra": compras do melhor dia em diante fecham na fatura seguinte
+// (melhor dia 2: de 02/12 a 01/01 → fatura de janeiro; 01/12 → dezembro). Sem ele: estima 7 dias antes do vencimento.
+function mesDaFatura(cartaoId, iso){
+  const [a,m,d] = iso.split('-').map(Number), compra = new Date(a, m-1, d);
+  const k = db.cartoes.find(c=>c.id===cartaoId);
+  if (!k || cartaoId==='dinheiro') return iso.slice(0,7);
+  const md = +k.melhorDia;
+  if (md >= 1 && md <= 31) {
+    const diaNoMes = (ano, mes0, dia) => new Date(ano, mes0, Math.min(dia, new Date(ano, mes0+1, 0).getDate()));
+    // início da janela: o melhor dia mais recente até a data da compra; ela fecha no melhor dia do mês seguinte
+    let ini = diaNoMes(a, m-1, md); if (ini > compra) ini = diaNoMes(a, m-2, md);
+    const fecha = diaNoMes(ini.getFullYear(), ini.getMonth()+1, md);
+    if (!k.venc) return isoLocal(fecha).slice(0,7);
+    // fatura: o primeiro vencimento a partir do fechamento
+    for (let i=0; i<3; i++) { const v = diaNoMes(fecha.getFullYear(), fecha.getMonth()+i, k.venc); if (v >= fecha) return isoLocal(v).slice(0,7); }
+  }
+  if (!k.venc) return iso.slice(0,7);
+  for (let i=0; i<3; i++) { const venc = new Date(a, m-1+i, k.venc), fecha = new Date(venc); fecha.setDate(venc.getDate()-7);
+    if (compra < fecha) return isoLocal(venc).slice(0,7); }
+  return desloca(iso.slice(0,7), 2);
+}
+
+// palavras que identificam cada cartão ("Cartão Visa (Rose)" → "rose")
+function chavesCartoes(){
+  const gen = new Set(['cartao','credito','debito','de','da','do','dos','das','e','o','a','visa','master','mastercard','elo','card','conta']);
+  const toks = db.cartoes.map(k => ({id:k.id, t:semAcento(k.nome).toLowerCase().match(/[a-z0-9]{3,}/g)?.filter(w=>!gen.has(w)) || []}));
+  return toks.map(({id,t}) => ({id, t: t.filter(w => toks.filter(o=>o.t.includes(w)).length === 1)}));
+}
+
+// entende frases como "gastei 152,30 no mercado no cartão da Rose em 3 vezes ontem"
+// "janeiro", "março de 2027", "mês que vem", "este mês" → "2027-01" (com o trecho para tirar da frase)
+const MESES = ['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function lerMes(texto, comPreposicao){
+  const s = ' ' + semAcento(String(texto||'')).toLowerCase() + ' ', pre = comPreposicao ? '(?:(?:a partir|comecando|comeca|iniciando|inicio|primeira(?: parcela)?|1a parcela|fatura|mes|vencimento|vence|para|pro|no|na|em|de|do|da)\\s+)*' : '';
+  let m = s.match(new RegExp(pre + '\\b(mes que vem|proximo mes|mes seguinte)\\b'));
+  if (m) return {mes: desloca(mesHoje, 1), trecho: m[0]};
+  if ((m = s.match(new RegExp(pre + '\\b(este|esse|neste|nesse) mes\\b|\\bmes atual\\b')))) return {mes: mesHoje, trecho: m[0]};
+  m = s.match(new RegExp(pre + '\\b(' + MESES.join('|') + ')\\b(?:\\s*(?:de|do)?\\s*(20\\d\\d|\\d\\d)\\b)?'));
+  if (!m) return null;
+  const idx = MESES.indexOf(m[1]) + 1; let ano;
+  if (m[2]) ano = m[2].length === 2 ? 2000 + +m[2] : +m[2];
+  else { ano = hoje.getFullYear(); if (`${ano}-${String(idx).padStart(2,'0')}` < desloca(mesHoje, -2)) ano++; }
+  return {mes: `${ano}-${String(idx).padStart(2,'0')}`, trecho: m[0]};
+}
+function lerNumeroParcelas(texto){
+  const s = semAcento(String(texto||'')).toLowerCase();
+  if (/\b(a vista|uma vez|1 vez|sem parcel|nao parcel|unica)\b/.test(s)) return 1;
+  const m = s.match(new RegExp(`\\b(\\d{1,2}|${Object.keys(NUM_EXTENSO).join('|')})\\b`));
+  const n = m ? (/^\d+$/.test(m[1]) ? +m[1] : NUM_EXTENSO[m[1]]) : null;
+  return n >= 1 && n <= 72 ? n : null;
+}
+function lerFrase(frase){
+  const orig = String(frase||'').trim(); if (!orig) return {};
+  // o reconhecimento de voz às vezes escreve a moeda como "BRL" ("300 BRL", "BRL 300")
+  let s = ' ' + semAcento(orig).toLowerCase().replace(/(\d[\d.,]*)\s*brl\b/g,'r$$$1').replace(/\bbrl\s*/g,'r$').replace(/r\$\s*/g,'r$') + ' ';
+  const out = {}, tira = re => { s = s.replace(re, ' '); };
+  // parcelas
+  let m = s.match(new RegExp(`(?:\\bparcelad[oa] )?(?:\\bem )?\\b(\\d{1,2}|${Object.keys(NUM_EXTENSO).join('|')})\\s*(?:x|vezes|parcelas?)\\b`));
+  if (m) { const n = /^\d+$/.test(m[1]) ? +m[1] : NUM_EXTENSO[m[1]]; if (n >= 1 && n <= 72) { out.parc = n; tira(m[0]);
+    // "10 parcelas de 300" → valor de cada parcela
+    const depois = s.slice(m.index); const mv = depois.match(/^\s*de\s*(?:r\$)?\s*(\d[\d.]*(?:,\d{1,2})?)(?:\s*reais?)?/);
+    if (mv) { const v = numBR(mv[1]); if (v > 0) { out.valorParcela = v; s = s.slice(0, m.index) + ' ' + depois.slice(mv[0].length); } } } }
+  if (/\ba vista\b/.test(s)) { out.parc = 1; tira(/\ba vista\b/); }
+  // mês da primeira parcela: "a partir de janeiro", "começando em março de 2027", "mês que vem"
+  const hojeD = new Date(), menos = n => { const d = new Date(hojeD); d.setDate(d.getDate()-n); return isoLocal(d); };
+  // data da compra com mês falado: "dia 5 de dezembro", "no dia 2 de janeiro de 2027", "5 de dezembro"
+  const reDiaMes = new RegExp(`\\b(?:(?:no |em )?dia )?(\\d{1,2})(?: de|º de| do)? (${MESES.join('|')})\\b(?:\\s*(?:de )?(20\\d\\d))?`);
+  if ((m = s.match(reDiaMes))) { const d = +m[1], mi = MESES.indexOf(m[2]);
+    if (d >= 1 && d <= 31) { let a = m[3] ? +m[3] : hojeD.getFullYear(); if (!m[3] && new Date(a, mi, d) > hojeD) a--;   // compra é no passado
+      out.data = isoLocal(new Date(a, mi, d)); tira(m[0]); } }
+  { const r = lerMes(s, true); if (r) { out.mes = r.mes; tira(r.trecho); } }
+  // data
+  if (out.data) {}
+  else if (/\banteontem\b/.test(s)) { out.data = menos(2); tira(/\banteontem\b/); }
+  else if (/\bontem\b/.test(s)) { out.data = menos(1); tira(/\bontem\b/); }
+  else if (/\bhoje\b/.test(s)) { out.data = menos(0); tira(/\bhoje\b/); }
+  else if ((m = s.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/))) { const a = m[3] ? (m[3].length===2?'20'+m[3]:m[3]) : hojeD.getFullYear(); out.data = `${a}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; tira(m[0]); }
+  else if ((m = s.match(/\bdia (\d{1,2})\b/))) { const d = +m[1]; if (d>=1 && d<=31) { const dt = new Date(hojeD.getFullYear(), hojeD.getMonth(), d); if (dt > hojeD) dt.setMonth(dt.getMonth()-1); out.data = isoLocal(dt); tira(m[0]); } }
+  // valor: "r$152,30", "152 reais e 30 centavos", "152,30", "152"
+  if ((m = s.match(/\b(\d+)\s*mil(?:\s*e\s*(\d{1,3}))?(?:\s*reais?)?/))) { out.valor = +m[1]*1000 + (m[2] ? +m[2] : 0); tira(m[0]); }
+  else if ((m = s.match(/\b(\d[\d.]*)\s*reais?(?:\s*e\s*(\d{1,2})\s*(?:centavos?)?)?/))) { out.valor = parseFloat(m[1].replace(/\./g,'')) + (m[2] ? +m[2]/100 : 0); tira(m[0]); }
+  else if ((m = s.match(/r\$(\d[\d.]*(?:,\d{1,2})?)/)) || (m = s.match(/\b(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+,\d{1,2}|\d+\.\d{1,2})(?![\d.])/)) || (m = s.match(/\b(\d+)\b/))) {
+    const v = numBR(m[1]); if (v > 0) { out.valor = v; tira(m[0]); } }
+  tira(/\bcentavos?\b|\breais?\b/g);
+  // forma de pagamento / cartão
+  if (/\b(pix|debito|dinheiro|especie)\b/.test(s)) { out.cartao = 'dinheiro'; tira(/\b(no |na |em |com )?(pix|debito|dinheiro|especie)\b/g); }
+  else for (const {id,t} of chavesCartoes()) { const w = t.find(w => new RegExp('\\b'+w+'\\b').test(s)); if (w) { out.cartao = id; tira(new RegExp('\\b(no |na |com o |com )?(cartao )?(de |da |do )?'+w+'\\b','g')); break; } }
+  tira(/\b(no |na |com o |com )?cartao( de credito)?\b|\bcredito\b/g);
+  // categoria: nome falado ("mercado", "farmácia") ou pela descrição
+  const cat = db.categorias.find(c => semAcento(c.nome).toLowerCase().split(/\s*\/\s*/).some(n => n.length>2 && new RegExp('\\b' + n.replace(/[^a-z0-9 ]/g,'') + '\\b').test(s)));
+  // descrição: o que sobrou, sem palavras de ligação
+  const filtro = /\b(gastei|paguei|comprei|compra|compras|despesa|lancar|lanca|lance|anotar|anota|foi|uma|um|de|do|da|dos|das|no|na|nos|nas|em|com|o|a|os|as|e|pra|para|essa|esse|isso|esta|este|vezes|parcelado|parcelada|parcela|parcelas|primeira|partir|comecando|mes|valor|total)\b/g;
+  let desc = s.replace(filtro,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  if (desc) { // recupera acentos e maiúsculas da frase original
+    const palavras = orig.split(/\s+/), mapa = new Map(palavras.map(p => [semAcento(p).toLowerCase().replace(/[^a-z0-9]/g,''), p.replace(/[^\p{L}\p{N}]/gu,'')]));
+    desc = desc.split(' ').map(w => mapa.get(w) || w).join(' ');
+    out.desc = desc.charAt(0).toUpperCase() + desc.slice(1);
+  }
+  out.cat = cat?.id || (out.desc ? sugerirCategoria(out.desc) : null);
+  if (!out.desc && cat) out.desc = cat.nome;
+  return out;
+}
+
+// lê recibo / comprovante de cartão / cupom fiscal
+function lerTextoRecibo(txt){
+  const linhas = txt.split(/\n/).map(l=>l.trim()).filter(Boolean), U = l => semAcento(l).toUpperCase();
+  const reDin = /(\d{1,3}(?:[.\s]\d{3})*|\d+)\s?[,.]\s?(\d{2})(?![\d\/])/g;
+  const valoresDe = l => [...l.replace(/R\s?\$/gi,' ').matchAll(reDin)].map(m => parseFloat(m[1].replace(/[.\s]/g,'') + '.' + m[2])).filter(v => v > 0 && v < 100000);
+  const out = {valores:[]};
+  // valor: linha com TOTAL / VALOR A PAGAR / VALOR, senão o maior valor
+  const prioridades = [/VALOR\s*(TOTAL|A\s*PAGAR|PAGO|COBRADO)/, /\bTOTAL\s*(R\s?\$|A\s*PAGAR|GERAL|:)/, /^TOTAL\b/, /\bVALOR\b/, /\bTOTAL\b/];
+  for (const re of prioridades) {
+    for (let i=0; i<linhas.length; i++) { const u = U(linhas[i]);
+      if (!re.test(u) || /SUBTOTAL|ITENS|TRIBUT|IMPOSTO|DESCONTO|TROCO|LEI\b|APROX/.test(u)) continue;
+      const v = valoresDe(linhas[i]).pop() ?? valoresDe(linhas[i+1]||'')[0];
+      if (v) { out.valor = v; break; } }
+    if (out.valor) break;
+  }
+  const todos = [...new Set(linhas.flatMap(l => /CNPJ|CPF|\bIE\b|CEP|FONE|TEL|CHAVE|PROTOCOLO|AUT|NSU|DOC/.test(U(l)) ? [] : valoresDe(l)))];
+  if (!out.valor && todos.length) out.valor = Math.max(...todos);
+  out.valores = todos.sort((a,b)=>b-a).slice(0,6);
+  // data
+  const ano = new Date().getFullYear();
+  for (const m of txt.matchAll(/\b(\d{2})[\/\-.](\d{2})[\/\-.](\d{2,4})\b/g)) {
+    const a = m[3].length===2 ? 2000 + +m[3] : +m[3], mm = +m[2], dd = +m[1];
+    if (mm>=1 && mm<=12 && dd>=1 && dd<=31 && Math.abs(a-ano) <= 1) { out.data = `${a}-${m[2]}-${m[1]}`; break; }
+  }
+  // loja: primeira linha "com cara de nome" no topo
+  const ignora = /CNPJ|CPF|\bIE\b|INSCR|VIA\b|CLIENTE|ESTABELEC|CUPOM|DOCUMENTO|NFC|NOTA|DANFE|CIELO|\bREDE\b|STONE|GETNET|PAGSEGURO|SUMUP|MERCADO ?PAGO|COMPROVANTE|\bRUA\b|\bAV\b|AVENIDA|CEP|TEL|FONE|BAIRRO|EXTRATO|CONSUMIDOR|ELETRONIC|VENDA|CREDITO|DEBITO|VISA|MASTER|ELO\b|\d{2}\/\d{2}/;
+  const loja = linhas.slice(0,10).find(l => { const u = U(l); return (u.match(/[A-Z]/g)||[]).length >= 4 && !ignora.test(u) && (u.match(/\d/g)||[]).length < 5; });
+  if (loja) out.desc = loja.replace(/\b(LTDA|EIRELI|ME|EPP|S\.?\/?A\.?|COMERCIO DE|COM\.?)\b\.?/gi,'').replace(/[^\p{L}\p{N}&' .-]/gu,' ').replace(/\s+/g,' ').trim()
+    .toLowerCase().replace(/(^|\s)\p{L}/gu, c => c.toUpperCase());
+  const T = U(txt);
+  if (/PIX/.test(T)) out.forma = 'pix'; else if (/DEBITO/.test(T)) out.forma = 'debito'; else if (/CREDITO/.test(T)) out.forma = 'credito';
+  const p = T.match(/(\d{1,2})\s*(?:X|PARCELAS)\b/) || T.match(/PARCELADO[^\n]*?(\d{1,2})/);
+  if (p && +p[1] > 1 && +p[1] <= 24) out.parc = +p[1];
+  return out;
+}
+
+// boleto: a linha digitável (47 dígitos) traz o vencimento e o valor; conta de consumo (48 dígitos) traz o valor
+function lerLinhaDigitavel(txt){
+  const out = [];
+  for (const l of txt.split(/\n/)) {
+    const d = l.replace(/[^\d]/g,'');
+    if (d.length === 47 && /^\d{3}9/.test(d)) {
+      const fator = +d.slice(33,37), valor = +d.slice(37,47) / 100;
+      const dia = (base, n) => { const x = new Date(base); x.setDate(x.getDate() + n); return x; };
+      const a = dia(new Date(1997,9,7), fator), b = dia(new Date(2025,1,22), fator - 1000);   // o fator recomeçou em 22/02/2025
+      const venc = Math.abs(a - hoje) < Math.abs(b - hoje) ? a : b;
+      if (valor > 0 && fator >= 1000) out.push({venc: isoLocal(venc), valor, rotulo:'código de barras do boleto'});
+    } else if (d.length === 48 && d[0] === '8' && /[68]/.test(d[2])) {
+      const cod = [0,12,24,36].map(i => d.slice(i, i+11)).join(''), valor = +cod.slice(4,15) / 100;
+      if (valor > 0) out.push({venc:null, valor, rotulo:'código de barras da conta'});
+    }
+  }
+  return out;
+}
+// contas, boletos, faturas e carnês: pares de vencimento + valor
+function lerVencimentos(txt){
+  const L = txt.split(/\n/).map(l=>l.trim()).filter(Boolean), U = l => semAcento(l||'').toUpperCase();
+  const ano = hoje.getFullYear();
+  const datasDe = l => [...String(l||'').matchAll(/\b(\d{2})\s?[\/\-.]\s?(\d{2})\s?[\/\-.]\s?(\d{2,4})\b/g)].map(m => {
+    const a = m[3].length===2 ? 2000 + +m[3] : +m[3], mm = +m[2], dd = +m[1];
+    return mm>=1 && mm<=12 && dd>=1 && dd<=31 && a >= ano-1 && a <= ano+6 ? `${a}-${m[2]}-${m[1]}` : null; }).filter(Boolean);
+  const reDin = /(\d{1,3}(?:[.\s]\d{3})*|\d+)\s?,\s?(\d{2})(?![\d\/])/g;
+  const valoresDe = l => [...String(l||'').replace(/R\s?\$/gi,' ').matchAll(reDin)].map(m => parseFloat(m[1].replace(/[.\s]/g,'') + '.' + m[2])).filter(v => v > 0 && v < 1e6);
+  const out = {pares:[], boleto:false};
+  // 1) código de barras do boleto (o mais confiável)
+  const cb = lerLinhaDigitavel(txt); if (cb.length) out.boleto = true;
+  // 2) linhas "Vencimento" e linhas de valor
+  const vencs = [], vals = [];
+  const ROT = [[/VALOR DO DOCUMENTO|VALOR DOCUMENTO|\(=\) ?VALOR/,'valor do documento'], [/TOTAL (DA|DESTA) FATURA|VALOR (TOTAL )?DA FATURA/,'total da fatura'], [/TOTAL A PAGAR|VALOR A PAGAR|VALOR COBRADO|VALOR TOTAL/,'total a pagar'], [/PAGAMENTO MINIMO|VALOR MINIMO/,'pagamento mínimo'], [/VALOR DA PARCELA|PARCELA/,'valor da parcela'], [/\bVALOR\b|\bTOTAL\b/,'valor']];
+  L.forEach((l, i) => { const u = U(l);
+    if (/VENC|PAGAVEL ATE|PAGAR ATE|DATA LIMITE|DATA DE PAGAMENTO/.test(u)) {
+      let ds = datasDe(l), j = i; while (!ds.length && j < i+2) ds = datasDe(L[++j]);
+      ds.forEach(d => vencs.push({venc:d, i}));
+      // "Vencimento ... Valor" na mesma linha ou na de baixo (tabela)
+      const vv = valoresDe(l).length ? valoresDe(l) : (j > i ? valoresDe(L[j]) : []);
+      if (ds.length && vv.length) vals.push({valor: vv.at(-1), rotulo: /PARCELA/.test(u) ? 'valor da parcela' : 'valor', i, junto:true});
+    }
+    if (/SUBTOTAL|JUROS|MULTA|ENCARGO|LIMITE|IOF|\bCET\b|TAXA|DESCONTO|ABATIMENTO|ANTERIOR|CREDITO ROTATIVO|TRIBUT/.test(u)) return;
+    for (const [re, rot] of ROT) if (re.test(u)) { const v = valoresDe(l).at(-1) ?? valoresDe(L[i+1])[0] ?? valoresDe(L[i+2])[0]; if (v) vals.push({valor:v, rotulo:rot, i}); break; }
+  });
+  // vencimentos únicos, em ordem
+  const vu = [...new Map(vencs.map(v => [v.venc, v])).values()].sort((a,b) => a.venc.localeCompare(b.venc));
+  const prio = r => ['valor do documento','total da fatura','total a pagar','valor da parcela','valor','pagamento mínimo'].indexOf(r);
+  const melhor = [...vals].sort((a,b) => prio(a.rotulo) - prio(b.rotulo))[0];
+  for (const c of cb) out.pares.push({venc: c.venc || vu[0]?.venc || null, valor: c.valor, rotulo: c.rotulo});
+  if (vu.length === 1 && melhor) out.pares.push({venc: vu[0].venc, valor: melhor.valor, rotulo: melhor.rotulo});
+  else if (vu.length > 1) {
+    // carnê / várias parcelas: cada vencimento com o valor mais próximo dele
+    for (const v of vu) { const perto = vals.filter(x => x.i >= v.i - 1 && x.i <= v.i + 3).sort((a,b) => Math.abs(a.i - v.i) - Math.abs(b.i - v.i))[0] || melhor;
+      if (perto) out.pares.push({venc: v.venc, valor: perto.valor, rotulo: perto.rotulo}); }
+  }
+  const min = vals.find(v => v.rotulo === 'pagamento mínimo');
+  if (vu.length === 1 && min && min !== melhor) out.pares.push({venc: vu[0].venc, valor: min.valor, rotulo: 'pagamento mínimo'});
+  // tira repetidos e pares sem vencimento
+  out.pares = [...new Map(out.pares.filter(p => p.venc).map(p => [p.venc + '|' + p.valor, p])).values()];
+  // carnê: 2+ vencimentos em meses seguidos com o mesmo valor
+  const meses = [...new Set(out.pares.map(p => p.venc.slice(0,7)))].sort();
+  const valsIg = new Set(out.pares.map(p => p.valor));
+  if (meses.length >= 2 && valsIg.size === 1 && difMeses(meses[0], meses.at(-1)) === meses.length - 1) {
+    out.carne = {n: meses.length, valor: out.pares[0].valor, mes: meses[0]};
+  }
+  // quem cobra: linha do beneficiário / cedente
+  for (let i=0; i<L.length; i++) { const u = U(L[i]);
+    if (/BENEFICIARIO|CEDENTE|FAVORECIDO/.test(u) && !/SACADOR|AVALISTA/.test(u)) {
+      let nome = L[i].replace(/.*?(BENEFICI[AÁ]RIO|CEDENTE|FAVORECIDO)\s*:?/i, '').trim();
+      if ((nome.match(/[A-Za-z]/g)||[]).length < 4) nome = L[i+1] || '';
+      nome = nome.replace(/CNPJ.*|CPF.*|\d{2}\.\d{3}\.\d{3}.*/i,'').replace(/\b(LTDA|EIRELI|ME|EPP|S\.?\/?A\.?)\b\.?/gi,'').replace(/[^\p{L}\p{N}&' .-]/gu,' ').replace(/\s+/g,' ').trim();
+      if ((nome.match(/\p{L}/gu)||[]).length >= 4) { out.desc = nome.toLowerCase().replace(/(^|\s)\p{L}/gu, c => c.toUpperCase()); break; }
+    } }
+  return out;
+}
+function escolherPar(i){
+  const p = lanc.pares?.[i]; if (!p) return;
+  $('lVenc').value = p.venc; $('lValor').value = p.valor.toFixed(2); $('lParc').value = 1;
+  lanc.mesManual = false; atualizarResumoLanc();
+  document.querySelectorAll('#lValores .par').forEach(b => b.classList.toggle('sel', b.dataset.par == i));
+}
+
+// imagem → versão reduzida para guardar + versão em cinza e com contraste para a leitura
+async function prepararImagem(file){
+  const bmp = await createImageBitmap(file, {imageOrientation:'from-image'}).catch(() => null) || await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = URL.createObjectURL(file); });
+  const W = bmp.width, H = bmp.height, tela = (max) => { const e = Math.min(1, max / Math.max(W,H)), c = document.createElement('canvas'); c.width = Math.round(W*e); c.height = Math.round(H*e); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c; };
+  const guardar = await new Promise(ok => tela(1280).toBlob(ok, 'image/jpeg', 0.7));
+  const ocr = tela(2000), ctx = ocr.getContext('2d'), img = ctx.getImageData(0,0,ocr.width,ocr.height), px = img.data;
+  let min = 255, max = 0; const cinza = new Uint8ClampedArray(px.length/4);
+  for (let i=0,j=0; i<px.length; i+=4,j++) { const g = 0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2]; cinza[j] = g; if (g<min) min=g; if (g>max) max=g; }
+  const esc2 = 255 / Math.max(1, max-min);
+  for (let i=0,j=0; i<px.length; i+=4,j++) px[i] = px[i+1] = px[i+2] = (cinza[j]-min)*esc2;
+  ctx.putImageData(img, 0, 0);
+  return {guardar, ocr};
+}
+const carregarScript = src => new Promise((ok, erro) => { if (document.querySelector(`script[src="${src}"]`) && window.Tesseract) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => erro(new Error('Sem internet para baixar o leitor de recibos (só na primeira vez).')); document.head.appendChild(s); });
+async function lerFotoRecibo(file){
+  const st = $('lOcr');
+  $('lFotoBox').classList.remove('hidden'); $('lImg').src = URL.createObjectURL(file); $('lValores').innerHTML = ''; $('lTexto').textContent = '';
+  st.textContent = 'Preparando a imagem...';
+  const {guardar, ocr} = await prepararImagem(file);
+  lanc.foto = guardar;
+  try {
+    st.textContent = 'Carregando o leitor de recibos (na primeira vez demora um pouco)...';
+    await carregarScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    lanc.ocrWorker ||= await Tesseract.createWorker('por', 1, {logger: m => { if (m.status === 'recognizing text') st.textContent = `Lendo o recibo... ${Math.round(m.progress*100)}%`; }});
+    const {data:{text}} = await lanc.ocrWorker.recognize(ocr);
+    $('lTexto').textContent = text;
+    const r = lerTextoRecibo(text), v = lerVencimentos(text);
+    const desc = v.desc || r.desc;
+    if (desc) { $('lDesc').value = desc; if (!lanc.catManual) $('lCat').value = sugerirCategoria(desc); }
+    lanc.pares = v.pares;
+    if (v.pares.length) {
+      // conta / boleto / fatura / carnê: usa o vencimento e o valor encontrados
+      escolherPar(0);
+      $('lValores').innerHTML = `<b>Vencimentos e valores encontrados</b> (toque para escolher):` +
+        v.pares.map((p,i) => `<button type="button" class="par ${i===0?'sel':''}" data-par="${i}">📅 Vence <b>${dataBR(p.venc)}</b> · <b>${brl(p.valor)}</b> <span class="mini">${esc(p.rotulo)}</span></button>`).join('') +
+        (v.carne ? `<button type="button" class="par" data-carne="1">🧾 Lançar como <b>${v.carne.n} parcelas de ${brl(v.carne.valor)}</b>, de ${nomeMes(v.carne.mes)} a ${nomeMes(desloca(v.carne.mes, v.carne.n-1))}</button>` : '') +
+        (r.valores.length > 1 ? `<div style="margin-top:6px">Outros valores na imagem: ${r.valores.map(x => `<span class="chip" data-valor-ocr="${x}">${brl(x)}</span>`).join('')}</div>` : '');
+      st.innerHTML = `✔ ${v.pares.length > 1 ? v.pares.length + ' vencimentos encontrados' : 'Vencimento e valor encontrados'}. <b>Confira</b> antes de salvar.`;
+    } else {
+      // recibo / comprovante: valor e data da compra
+      if (r.valor) $('lValor').value = r.valor.toFixed(2);
+      if (r.data) $('lData').value = r.data;
+      if (r.valores.length > 1) $('lValores').innerHTML = 'Valor errado? Toque no certo: ' + r.valores.map(x => `<span class="chip" data-valor-ocr="${x}">${brl(x)}</span>`).join('');
+      st.innerHTML = r.valor ? '✔ Recibo lido (não achei vencimento). <b>Confira os campos</b> antes de salvar.' : '<span class="alerta">Não achei valor nem vencimento. Digite ou fale.</span>';
+    }
+    // data da compra (a que não é vencimento): com cartão, ela + o melhor dia de compra definem o mês da fatura
+    if (r.data && !v.pares.some(p => p.venc === r.data)) $('lData').value = r.data;
+    if (r.parc) $('lParc').value = r.parc;
+    if (r.forma === 'pix' || r.forma === 'debito' || (v.pares.length && v.boleto)) $('lCartao').value = 'dinheiro';
+    else if (r.forma === 'credito' && $('lCartao').value === 'dinheiro') { const k = db.cartoes.find(c=>c.id!=='dinheiro'); if (k) $('lCartao').value = k.id; }
+    atualizarResumoLanc();
+  } catch (e) { console.error(e); st.innerHTML = `<span class="alerta">${esc(e.message || 'Não foi possível ler a foto.')} A foto fica guardada; preencha os campos ou fale.</span>`; }
+}
+
+// voz (Chrome, Edge, Android e iPhone/Safari); sem suporte, o teclado do celular tem microfone
+const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+function aplicarFrase(t){
+  const r = lerFrase(t);
+  if (r.desc) $('lDesc').value = r.desc;
+  if (r.parc) $('lParc').value = r.parc;
+  if (r.valorParcela) $('lValor').value = (r.valorParcela * (r.parc || 1)).toFixed(2);
+  else if (r.valor) $('lValor').value = r.valor.toFixed(2);
+  if (r.data) $('lData').value = r.data;
+  if (r.cartao) $('lCartao').value = r.cartao;
+  if (r.cat && !lanc.catManual) $('lCat').value = r.cat;
+  if (r.mes) definirMesLanc(r.mes);
+  atualizarResumoLanc();
+  return r;
+}
+const definirMesLanc = m => { lanc.mesManual = true; opcoesMesLanc(m); };
+
+function opcoesMesLanc(sel){
+  const base = (sel || mes); const ms = Array.from({length:16}, (_,i) => desloca(base, i-4));
+  $('lMes').innerHTML = ms.map(m => `<option value="${m}" ${m===sel?'selected':''}>${nomeMes(m)}</option>`).join('');
+}
+function atualizarResumoLanc(){
+  // sem data informada (voz, foto ou digitada): considera a compra feita hoje
+  if (!$('lData').value) $('lData').value = isoLocal(new Date());
+  const k = $('lCartao').value, data = $('lData').value, venc = $('lVenc').value;
+  // cartão de crédito: o mês sai SEMPRE da data da compra + melhor dia de compra (foto, voz ou digitado).
+  // dinheiro / débito / pix / boleto: o vencimento (se houver) define o mês.
+  if (!lanc.mesManual) { if (venc && k === 'dinheiro') opcoesMesLanc(venc.slice(0,7)); else if (data) opcoesMesLanc(mesDaFatura(k, data)); }
+  const v = parseFloat($('lValor').value), n = Math.max(1, parseInt($('lParc').value)||1), m = $('lMes').value;
+  const ate = n > 1 ? ` — de ${nomeMes(m)} até ${nomeMes(desloca(m,n-1))}` : ` — em ${nomeMes(m)}`;
+  const cart = db.cartoes.find(c=>c.id===k);
+  let porque = '';
+  if (k !== 'dinheiro' && cart && data && !lanc.mesManual) {
+    const dia = +data.slice(8);
+    porque = cart.melhorDia
+      ? `<br><span class="mini">Compra em ${dataBR(data)}: ${dia >= cart.melhorDia ? `a partir do melhor dia (${cart.melhorDia}) → fatura de ${nomeMes(m)}` : `antes do melhor dia (${cart.melhorDia}) → fatura de ${nomeMes(m)}`}${cart.venc ? `, vence dia ${cart.venc}` : ''}.</span>`
+      : `<br><span class="alerta mini">Cadastre o melhor dia de compra deste cartão em Configurações para acertar o mês automaticamente.</span>`;
+  }
+  $('lResumo').innerHTML = !v ? '' : `<b>${n>1 ? `${n} parcelas de ${brl(v/n)} (total ${brl(v)})` : brl(v)}</b>${ate} · ${esc(nomeCartao(k))}${venc ? ` · vence dia ${+venc.slice(8)}` : ''}${porque}`;
+}
+
+/* voz: toque no 🎤 e fale tudo numa frase; os campos se preenchem enquanto você fala */
+function mostrarEntendido(r){
+  const n = parseInt($('lParc').value)||1, v = parseFloat($('lValor').value);
+  const itens = [
+    ['Despesa', r.desc ? $('lDesc').value : null],
+    ['Valor', v > 0 ? brl(v) : null],
+    ['Parcelas', r.parc ? (n > 1 ? `${n}x` : 'à vista') : null],
+    // mês inicial: o falado ou, se não falou, o calculado (data da compra + melhor dia do cartão)
+    ['Mês inicial', nomeMes($('lMes').value) + (r.mes ? '' : (() => { const k = db.cartoes.find(c => c.id === $('lCartao').value); return k && k.id !== 'dinheiro' && k.melhorDia ? ` (melhor dia ${k.melhorDia})` : ''; })())],
+    ['Cartão', r.cartao ? nomeCartao($('lCartao').value) : null],
+    ['Data da compra', r.data ? dataBR($('lData').value) : ($('lData').value === isoLocal(new Date()) ? `hoje (${dataBR($('lData').value)})` : dataBR($('lData').value))],
+  ];
+  $('lEntendi').innerHTML = itens.filter(([,x]) => x).map(([k,x]) => `<span>✔ ${k}: ${esc(x)}</span>`).join('');
+}
+function pararVoz(){ try { lanc.rec?.abort?.(); } catch {} }
+function ouvir(){
+  const st = $('lVozStatus'), bt = $('lMic');
+  if (lanc.ouvindo) { lanc.rec?.stop(); return; }
+  if (!Reconhecedor) { st.innerHTML = '<span class="alerta">Este navegador não tem reconhecimento de voz. Toque no campo acima e use o 🎤 do teclado do celular.</span>'; $('lFrase').focus(); return; }
+  const rec = lanc.rec = new Reconhecedor();
+  rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = false;
+  let ultimo = '';
+  rec.onstart = () => { lanc.ouvindo = true; bt.classList.add('ouvindo'); bt.textContent = '⏹ Parar';
+    st.textContent = '🎤 Pode falar: despesa, valor, parcelas e mês inicial — ex.: "geladeira 3 mil em 10 parcelas a partir de janeiro"'; };
+  rec.onresult = e => {
+    ultimo = [...e.results].map(r => r[0].transcript).join(' ');
+    $('lFrase').value = ultimo;
+    mostrarEntendido(aplicarFrase(ultimo));   // preenche ao vivo
+  };
+  rec.onerror = e => { if (e.error === 'aborted') return; st.innerHTML = `<span class="alerta">${{'not-allowed':'Permita o uso do microfone para este app (ícone ao lado do endereço / Ajustes do navegador).', 'no-speech':'Não ouvi nada. Toque em 🎤 Falar e fale de novo.', 'network':'O reconhecimento de voz precisa de internet.', 'audio-capture':'Nenhum microfone encontrado.'}[e.error] || 'Erro no reconhecimento de voz: ' + e.error}</span>`; };
+  rec.onend = () => { lanc.ouvindo = false; bt.classList.remove('ouvindo'); bt.textContent = '🎤 Falar';
+    if (ultimo) st.innerHTML = '✔ Pronto. Confira e toque em <b>Salvar despesa</b> (ou toque em 🎤 Falar para corrigir).'; };
+  try { rec.start(); } catch { st.textContent = 'Não foi possível iniciar o microfone.'; }
+}
+function abrirLancamento(comVoz){
+  const cats = db.categorias.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+  $('lCat').innerHTML = cats; $('lCartao').innerHTML = db.cartoes.map(k=>`<option value="${k.id}">${esc(k.nome)}</option>`).join('');
+  Object.assign(lanc, {foto:null, mesManual:false, catManual:false});
+  $('formLanc').reset(); $('lParc').value = 1; $('lData').value = isoLocal(new Date());
+  $('lCat').value = 'compras';
+  if (db.ultimaForma && db.cartoes.some(k=>k.id===db.ultimaForma)) $('lCartao').value = db.ultimaForma;
+  ['lOcr','lValores','lVozStatus','lResumo'].forEach(id => $(id).textContent = ''); $('lTexto').textContent = '';
+  $('lFotoBox').classList.add('hidden'); $('lEntendi').innerHTML = '';
+  atualizarResumoLanc();
+  $('dlgLanc').showModal();
+  if (comVoz) ouvir(); else if (matchMedia('(pointer:fine)').matches) $('lFrase').focus();
+}
+
+$('fabLanc').onclick = () => abrirLancamento(false);
+$('fabVoz').onclick = () => abrirLancamento(true);
+$('lMic').onclick = ouvir;
+$('dlgLanc').addEventListener('close', () => { if (!$('dlgLanc').open) pararVoz(); });
+$('lVenc').addEventListener('input', () => { lanc.mesManual = false; atualizarResumoLanc(); });
+const fecharLanc = () => { pararVoz(); $('dlgLanc').close(); };
+$('lFechar').onclick = fecharLanc; $('lCancelar').onclick = fecharLanc;
+for (const id of ['lCamera','lGaleria']) $(id).onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) lerFotoRecibo(f).catch(err => { console.error(err); $('lOcr').textContent = 'Não foi possível abrir a imagem.'; }); };
+$('lTirarFoto').onclick = () => { lanc.foto = null; $('lFotoBox').classList.add('hidden'); };
+let tFrase; $('lFrase').oninput = e => { clearTimeout(tFrase); tFrase = setTimeout(() => mostrarEntendido(aplicarFrase(e.target.value)), 350); };
+$('lCat').onchange = () => lanc.catManual = true;
+$('lDesc').oninput = e => { if (!lanc.catManual) $('lCat').value = sugerirCategoria(e.target.value); };
+$('lMes').onchange = () => { lanc.mesManual = true; atualizarResumoLanc(); };
+['lValor','lParc','lData','lCartao'].forEach(id => $(id).addEventListener('input', atualizarResumoLanc));
+$('lCartao').addEventListener('change', atualizarResumoLanc);
+$('lValores').onclick = e => {
+  const b = e.target.closest('[data-par],[data-carne],[data-valor-ocr]'); if (!b) return;
+  if (b.dataset.valorOcr) { $('lValor').value = (+b.dataset.valorOcr).toFixed(2); atualizarResumoLanc(); }
+  else if (b.dataset.par) escolherPar(+b.dataset.par);
+  else if (b.dataset.carne) { const p = lanc.pares[0], n = new Set(lanc.pares.map(x => x.venc.slice(0,7))).size;
+    $('lVenc').value = p.venc; $('lParc').value = n; $('lValor').value = (p.valor * n).toFixed(2); definirMesLanc(p.venc.slice(0,7)); atualizarResumoLanc();
+    document.querySelectorAll('#lValores .par').forEach(x => x.classList.toggle('sel', x === b)); }
+};
+$('formLanc').onsubmit = async e => {
+  e.preventDefault();
+  if (!$('formLanc').reportValidity()) return;
+  const n = Math.max(1, parseInt($('lParc').value)||1), total = parseFloat($('lValor').value), k = $('lCartao').value;
+  const c = {id:uid('p'), mes:$('lMes').value, desc:$('lDesc').value.trim(), cat:$('lCat').value, cartao:k, valor:r2(total/n), pIni:1, pTot:n, data:$('lData').value};
+  if ($('lVenc').value) c.venc = $('lVenc').value;
+  if (lanc.foto) { try { await BANCO.gravarFoto(c.id, lanc.foto); c.foto = true; } catch (err) { console.warn('Foto não guardada', err); } }
+  db.compras.push(c); db.ultimaForma = k; salvar();
+  $('dlgLanc').close();
+  mes = c.mes; render();
+  aviso(`✔ ${c.desc}: ${brl(total)} lançado em ${nomeMes(c.mes)}`);
+};
+function aviso(txt){
+  let el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90vw;box-shadow:0 4px 14px rgba(0,0,0,.3)'; document.body.appendChild(el); }
+  el.textContent = txt; el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 3500);
+}
+async function verFoto(id){
+  const c = db.compras.find(x=>x.id===id), blob = await BANCO.lerFoto(id).catch(() => null);
+  if (!blob) return alert('A foto deste recibo não está neste aparelho (as fotos não vão no backup).');
+  $('fotoTitulo').textContent = `${c.desc} · ${brl(c.valor * (c.pTot > 1 ? c.pTot : 1))}${c.data ? ' · ' + dataBR(c.data) : ''}`;
+  $('fotoVer').src = URL.createObjectURL(blob); $('dlgFoto').showModal();
+}
+
+/* ---------- eventos ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden', s.id!=='aba-'+b.dataset.aba));
+});
+$('mesAnt').onclick=()=>{ mes=desloca(mes,-1); render(); };
+$('mesProx').onclick=()=>{ mes=desloca(mes,1); render(); };
+$('mostrarZeradas').onchange=renderContas;
+['fCartao','fCat'].forEach(id=>$(id).onchange=renderCompras);
+$('fBusca').oninput=renderCompras;
+
+let catManual=false;
+$('cCat').onchange=()=>catManual=true;
+$('cDesc').oninput=e=>{ if(!catManual) $('cCat').value = sugerirCategoria(e.target.value); };
+$('formCompra').onsubmit=e=>{
+  e.preventDefault();
+  const n = Math.max(1, parseInt($('cParc').value)||1), total = parseFloat($('cValor').value);
+  db.compras.push({id:uid('p'), mes, desc:$('cDesc').value.trim(), cat:$('cCat').value, cartao:$('cCartao').value, valor:r2(total/n), pIni:1, pTot:n});
+  salvar(); $('cDesc').value=''; $('cValor').value=''; $('cParc').value=1; catManual=false; $('cDesc').focus(); render();
+};
+
+document.addEventListener('change', e=>{
+  const d = e.target.dataset, num = parseFloat(e.target.value)||0;
+  if (d.valorConta){ const c=db.contas.find(x=>x.id===d.valorConta); dadosMes(mes).contas[c.id]={...contaMes(c,mes),valor:num}; }
+  else if (d.pagoConta){ const c=db.contas.find(x=>x.id===d.pagoConta); dadosMes(mes).contas[c.id]={...contaMes(c,mes),pago:e.target.checked}; }
+  else if (d.pagoFatura){ dadosMes(mes).faturaPaga[d.pagoFatura]=e.target.checked; }
+  else if (d.invest){ db.contas.find(x=>x.id===d.invest).invest = e.target.checked; }
+  else if (d.fecharTeto){ (dadosMes(mes).tetosFechados ||= {})[d.fecharTeto] = e.target.checked; }
+  else if (d.banco){ dadosMes(mes).saldoBanco = parseFloat(e.target.value)||0; }
+  else if (d.valorRec){ const r=db.receitas.find(x=>x.id===d.valorRec); dadosMes(mes).receitas[r.id]={...receitaMes(r,mes),valor:num}; }
+  else if (d.receb){ const r=db.receitas.find(x=>x.id===d.receb); dadosMes(mes).receitas[r.id]={...receitaMes(r,mes),recebido:e.target.checked}; }
+  else if (d.recTipo){ const r=db.receitas.find(x=>x.id===d.recTipo);
+    if (e.target.value) { r.unica = true; r.mes = e.target.value; } else { delete r.unica; delete r.mes; } }
+  else if (d.catCompra){ db.compras.find(x=>x.id===d.catCompra).cat=e.target.value; }
+  else if (d.cfg){ const [lista,id,campo]=d.cfg.split('|'); const o=db[lista].find(x=>x.id===id);
+    o[campo] = campo==='nome' ? e.target.value.trim() : num;
+    // teto: vale do mês selecionado em diante (inclusive meses importados com teto próprio)
+    if (lista==='categorias' && campo==='teto') for (const [m,dm] of Object.entries(db.meses)) if (m >= mes && dm.tetos) dm.tetos[id] = num;
+    if (lista==='categorias' && campo==='teto') { const dm = dadosMes(mes); dm.tetos = {...(dm.tetos||{}), [id]: num}; } }
+  else return;
+  salvar(); render();
+});
+document.addEventListener('click', e=>{
+  const d = e.target.dataset;
+  if (d.ir){ mes=d.ir; document.querySelector('nav button[data-aba=painel]').click(); render(); return; }
+  if (d.delCompra){ const c=db.compras.find(x=>x.id===d.delCompra);
+    const msg = c.pTot>1 ? `Excluir "${c.desc}" e TODAS as parcelas (${c.pIni} a ${c.pTot})?` : `Excluir "${c.desc}"?`;
+    if (confirm(msg)){ db.compras=db.compras.filter(x=>x.id!==c.id); if (c.foto) BANCO.apagarFoto(c.id).catch(()=>{}); salvar(); render(); } return; }
+  if (d.verFoto){ verFoto(d.verFoto); return; }
+  if (d.limparRec){ const r = db.receitas.find(x=>x.id===d.limparRec);
+    if (confirm(`Tirar ${r.nome} de ${nomeMes(mes)}?`)) { delete dadosMes(mes).receitas[r.id]; salvar(); render(); } return; }
+  if (d.del){ const [lista,id]=d.del.split('|'); const o=db[lista].find(x=>x.id===id);
+    let extra=''; if (lista==='cartoes'||lista==='categorias'){ const n=db.compras.filter(c=>(lista==='cartoes'?c.cartao:c.cat)===id).length; if(n) extra=`\n${n} compra(s) ${lista==='cartoes'?'serão excluídas':'irão para "Compras / Outros"'}.`; }
+    if (!confirm(`Excluir "${o.nome}"?${extra}`)) return;
+    db[lista]=db[lista].filter(x=>x.id!==id);
+    if (lista==='cartoes') db.compras=db.compras.filter(c=>c.cartao!==id);
+    if (lista==='categorias') db.compras.forEach(c=>{ if(c.cat===id) c.cat=sugerirCategoria(c.desc); });
+    salvar(); render(); }
+});
+const addForm = (form, fn) => $(form).onsubmit = e => { e.preventDefault(); fn(); salvar(); e.target.reset(); render(); };
+addForm('formConta', ()=>db.contas.push({id:uid('f'),nome:$('nContaNome').value.trim(),venc:parseInt($('nContaVenc').value)||0,valor:parseFloat($('nContaValor').value)||0}));
+addForm('formCat', ()=>db.categorias.push({id:uid('k'),nome:$('nCatNome').value.trim(),teto:parseFloat($('nCatTeto').value)||0}));
+addForm('formRec', ()=>{ const r = {id:uid('r'),nome:$('nRecNome').value.trim(),valor:parseFloat($('nRecValor').value)||0};
+  if ($('nRecUnica').checked) Object.assign(r, {unica:true, mes}); db.receitas.push(r); $('nRecUnica').checked = false; });
+// recebimento avulso: valor de uma receita cadastrada só no mês selecionado
+$('formRecUnica').onsubmit = e => {
+  e.preventDefault();
+  const r = db.receitas.find(x => x.id === $('nUnRec').value), v = parseFloat($('nUnValor').value) || 0;
+  if (!r || !(v > 0)) return;
+  const atual = receitaMes(r, mes);
+  if (atual.valor > 0 && !confirm(`${r.nome} já tem ${brl(atual.valor)} em ${nomeMes(mes)}. Substituir por ${brl(v)}?`)) return;
+  dadosMes(mes).receitas[r.id] = {valor: v, recebido: false, avulsa: true};
+  salvar(); $('nUnValor').value = ''; render();
+};
+addForm('formCartao', ()=>db.cartoes.splice(db.cartoes.length-1,0,{id:uid('c'),nome:$('nCartaoNome').value.trim(),venc:parseInt($('nCartaoVenc').value)||0,melhorDia:parseInt($('nCartaoMelhor').value)||0}));
+
+$('exportar').onclick=async()=>{
+  const nome=`financas-backup-${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-${String(hoje.getDate()).padStart(2,'0')}.json`, blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  // no celular abre "Compartilhar" (salvar em Arquivos, Drive, WhatsApp...); no PC baixa o arquivo
+  const arq = new File([blob], nome, {type:'application/json'});
+  if (navigator.canShare?.({files:[arq]}) && matchMedia('(pointer:coarse)').matches) {
+    try { await navigator.share({files:[arq], title:nome}); return; } catch (e) { if (e.name==='AbortError') return; }
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; a.click();
+};
+$('importar').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(t=>{ try{ const d=JSON.parse(t); if(!d.contas||!d.compras) throw 0;
+    if(confirm('Substituir todos os dados atuais pelos do backup?')){ db=prepararDb(d); salvar(); render(); } }
+    catch{ alert('Arquivo de backup inválido.'); } e.target.value=''; });
+};
+$('formPlanilha').onsubmit = e => e.preventDefault();
+$('arqPlanilha').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const ano = String($('anoPlanilha').value || mes.slice(0,4)), st = $('statusPlanilha');
+  try {
+    st.textContent = 'Lendo planilha...';
+    const novo = planilhaParaDados(await lerXlsx(await f.arrayBuffer(), ano), ano);
+    const msg = `Planilha "${f.name}" lida: ${novo.contas.length} contas, ${novo.receitas.length} recebimentos e ${novo.compras.length} compras de cartão.\n\n` +
+      `Substituir os dados de ${ano} no app por estes? Os outros anos são mantidos.`;
+    if (!confirm(msg)) { st.textContent = 'Importação cancelada.'; return; }
+    mesclarAno(novo, ano); salvar();
+    mes = `${ano}-${String(new Date().getMonth()+1).padStart(2,'0')}`; render();
+    st.innerHTML = `<span class="pos">✔ Importado: ${novo.compras.length} compras, ${novo.contas.length} contas e ${novo.receitas.length} recebimentos de ${ano}.</span>`;
+  } catch (err) {
+    console.error(err);
+    st.innerHTML = `<span class="neg">Não foi possível importar: ${esc(err.message || err)}</span>`;
+  }
+};
+$('zerar').onclick=()=>{ if(confirm('Apagar TODOS os dados do app? (faça um backup antes)')){ db=modeloVazio(); salvar(); render(); } };
+
+render();
+carregarBanco();
+// app instalável e offline (só funciona em https ou localhost)
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker', e));
+</script>
+</body>
+</html>
