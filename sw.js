@@ -1,6 +1,6 @@
-﻿// Service worker: deixa o app abrir sem internet.
+// Service worker: deixa o app abrir sem internet.
 // Os seus dados NÃO passam por aqui: ficam no banco (IndexedDB) do próprio celular.
-const VERSAO = 'financas-v10';
+const VERSAO = 'financas-v11';
 const ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/apple-touch-icon.png'];
 // leitor de recibos (OCR): baixado da internet na primeira vez e guardado para usar sem conexão
 const EXTERNOS = ['cdn.jsdelivr.net', 'tessdata.projectnaptha.com'];
